@@ -91,6 +91,10 @@
                 + Nuevo Mes
             </button>
 
+            <button @click="recuperarEmpresasMesPasado()" :disabled="recuperandoEmpresas" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm disabled:opacity-60" title="Inserta en este mes las empresas del mes anterior con montos en 0">
+                <span x-text="recuperandoEmpresas ? '⏳ Recuperando...' : '🔄 Recuperar empresas del mes pasado'"></span>
+            </button>
+
             <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 text-xs" title="Aplica a compras y ventas especiales de este mes">
                 <span class="font-semibold text-amber-800">Tasa Esp. Mes:</span>
                 <input type="text" x-model.number="impuestoMensualPeriodo" @input="aplicarTasaATodas()" class="w-14 text-center font-bold bg-white border border-amber-300 rounded px-1 py-0.5 text-amber-900">
@@ -118,8 +122,9 @@
             Cargando declaraciones desde Supabase...
         </div>
 
-        <div x-show="!cargando && empresas.length === 0" class="text-center py-12 text-slate-500 text-sm border-2 border-dashed border-slate-300 rounded-lg">
-            No hay registros guardados para <strong x-text="mesSeleccionado"></strong>. Haz clic en <strong>+ Agregar otra empresa a la cédula</strong> para empezar.
+        <div x-show="!cargando && empresas.length === 0" class="text-center py-12 text-slate-500 text-sm border-2 border-dashed border-slate-300 rounded-lg space-y-3">
+            <p>No hay registros guardados para <strong x-text="mesSeleccionado"></strong>.</p>
+            <p class="text-xs">Puedes traer tu padrón haciendo clic en <strong>🔄 Recuperar empresas del mes pasado</strong> o empezar con <strong>+ Agregar otra empresa a la cédula</strong>.</p>
         </div>
 
         <div x-show="!cargando && empresas.length > 0 && empresasAgrupadas.length === 0" class="text-center py-8 text-slate-500 text-sm">
@@ -323,6 +328,7 @@
                 loginError: '',
                 cargando: false,
                 guardandoTasa: false,
+                recuperandoEmpresas: false,
                 busqueda: '',
                 periodos: [],
                 mesSeleccionado: '',
@@ -458,6 +464,94 @@
                     }
                     this.mesSeleccionado = periodoLimpio;
                     await this.cambiarPeriodo();
+                },
+
+                async recuperarEmpresasMesPasado() {
+                    if (!db || !this.mesSeleccionado) return;
+
+                    const idxActual = this.periodos.findIndex(p => p.periodo === this.mesSeleccionado);
+                    if (idxActual <= 0) {
+                        alert('No hay un mes anterior registrado antes de ' + this.mesSeleccionado + '.');
+                        return;
+                    }
+
+                    const mesAnterior = this.periodos[idxActual - 1].periodo;
+
+                    if (!confirm(`¿Deseas recuperar las empresas de "${mesAnterior}" hacia "${this.mesSeleccionado}"?\n\nSe hará un INSERT solo con Razón Social, RUC y Régimen (todos los montos en 0) y se omitirán RUCs duplicados.`)) {
+                        return;
+                    }
+
+                    this.recuperandoEmpresas = true;
+                    try {
+                        const { data: anteriores, error: errLectura } = await db
+                            .from('declaraciones_empresas')
+                            .select('razon_social, ruc, regimen')
+                            .eq('periodo', mesAnterior)
+                            .order('id', { ascending: true });
+
+                        if (errLectura) {
+                            alert('❌ Error al leer ' + mesAnterior + ': ' + errLectura.message);
+                            return;
+                        }
+                        if (!anteriores || anteriores.length === 0) {
+                            alert(`No hay empresas registradas en ${mesAnterior}.`);
+                            return;
+                        }
+
+                        const rucsActuales = new Set(
+                            this.empresas.map(e => (e.ruc || '').trim()).filter(r => r.length > 0)
+                        );
+                        const rucsEnLote = new Set();
+                        const tasaActual = parseFloat(this.impuestoMensualPeriodo) || 0.105;
+
+                        const paraInsertar = [];
+                        for (const item of anteriores) {
+                            const rucLimpio = (item.ruc || '').trim();
+                            if (rucLimpio && (rucsActuales.has(rucLimpio) || rucsEnLote.has(rucLimpio))) {
+                                continue;
+                            }
+                            if (rucLimpio) rucsEnLote.add(rucLimpio);
+
+                            const regimen = item.regimen || 'RER';
+                            paraInsertar.push({
+                                periodo: this.mesSeleccionado,
+                                razon_social: item.razon_social || '',
+                                ruc: rucLimpio,
+                                regimen: regimen,
+                                tasa_especial: tasaActual,
+                                v_netas_18: 0, v_netas_esp: 0, v_netas_nograv: 0,
+                                c_gravadas_18: 0, c_gravadas_esp: 0, c_nogravadas: 0,
+                                det_anterior: 0, det_actual: 0, det_saldo: 0, det_compensacion: 0, det_saldoreal: 0,
+                                per_anterior: 0, per_actual: 0, per_saldo: 0, per_compensacion: 0, per_saldoreal: 0,
+                                ret_anterior: 0, ret_actual: 0, ret_saldo: 0, ret_compensacion: 0, ret_saldoreal: 0,
+                                credito_anterior: 0,
+                                renta_tasa: regimen === 'RMT' ? 0.01 : 0.015,
+                                saldo_renta_anual: 0
+                            });
+                        }
+
+                        if (paraInsertar.length === 0) {
+                            alert(`Todas las empresas de ${mesAnterior} ya están cargadas en ${this.mesSeleccionado}.`);
+                            return;
+                        }
+
+                        const { error: errInsert } = await db
+                            .from('declaraciones_empresas')
+                            .insert(paraInsertar);
+
+                        if (errInsert) {
+                            alert('❌ Error al insertar empresas: ' + errInsert.message);
+                            return;
+                        }
+
+                        await this.cargarEmpresasPeriodo();
+                        alert(`✅ Se recuperaron ${paraInsertar.length} empresa(s) desde ${mesAnterior} hacia ${this.mesSeleccionado}.`);
+                    } catch (err) {
+                        console.error(err);
+                        alert('❌ Ocurrió un error inesperado al recuperar las empresas.');
+                    } finally {
+                        this.recuperandoEmpresas = false;
+                    }
                 },
 
                 login() {
@@ -619,7 +713,6 @@
                         };
 
                         if (emp.esNueva || !emp.id) {
-                            // INSERT para empresas nuevas
                             const { data, error } = await db
                                 .from('declaraciones_empresas')
                                 .insert([payload])
@@ -633,7 +726,6 @@
                                 emp.mensajeEstado = '✓ Creada';
                             }
                         } else {
-                            // UPDATE únicamente para esta empresa ya existente
                             const { error } = await db
                                 .from('declaraciones_empresas')
                                 .update(payload)
