@@ -10,7 +10,6 @@
     <script>
         const supabaseUrl = 'https://kzfukndffsqsvyqxylum.supabase.co';
         const supabaseKey = 'sb_publishable_psXn3b5osgAXgGOK9sKWVw_P1UBEatj';
-        // Inicialización segura del cliente Supabase
         const db = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseKey) : null;
     </script>
     <style>
@@ -20,9 +19,7 @@
             font-size: 11px;
             text-align: center;
         }
-        table.cedula-table td.text-left {
-            text-align: left;
-        }
+        table.cedula-table td.text-left { text-align: left; }
         table.cedula-table input[type="text"] {
             width: 100%;
             background: transparent;
@@ -35,70 +32,19 @@
             background: #eff6ff;
             box-shadow: inset 0 0 0 2px #3b82f6;
         }
-
-        /* Estilos de Impresión Optimizados: Espacio justo y controlado para asegurar las 4 cédulas en 1 sola hoja A4 */
         @media print {
-            @page {
-                size: A4 portrait;
-                margin: 2mm;
-            }
-            body {
-                background: white !important;
-                color: black !important;
-                padding: 0 !important;
-            }
-            header, .print-hidden {
-                display: none !important;
-            }
-            main {
-                box-shadow: none !important;
-                border: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                max-width: 100% !important;
-            }
-            .periodo-titulo {
-                font-size: 9px !important;
-                margin-bottom: 1px !important;
-                text-align: right;
-            }
-            #empresas-container {
-                display: flex !important;
-                flex-direction: column !important;
-                gap: 1.5px !important;
-            }
-            .empresa-card {
-                break-inside: avoid;
-                page-break-inside: avoid;
-                margin-bottom: 0px !important;
-                padding: 2px 4px !important;
-                border: 1px solid #000 !important;
-            }
-            .empresa-card .flex {
-                padding: 0 !important;
-                margin-bottom: 0px !important;
-            }
-            .empresa-card input, .empresa-card select {
-                font-size: 8.5px !important;
-                padding: 0px !important;
-                height: auto !important;
-            }
-            table.cedula-table th, table.cedula-table td {
-                padding: 0.5px 2px !important;
-                font-size: 8.5px !important;
-                line-height: 1.05 !important;
-            }
-            .overflow-x-auto {
-                overflow: visible !important;
-                margin-bottom: 0px !important;
-            }
-            .ruc-separator {
-                background: #fee2e2 !important;
-                color: #991b1b !important;
-                border-color: #fca5a5 !important;
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
+            @page { size: A4 portrait; margin: 2mm; }
+            body { background: white !important; color: black !important; padding: 0 !important; }
+            header, .print-hidden { display: none !important; }
+            main { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
+            .periodo-titulo { font-size: 9px !important; margin-bottom: 1px !important; text-align: right; }
+            #empresas-container { display: flex !important; flex-direction: column !important; gap: 1.5px !important; }
+            .empresa-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 0px !important; padding: 2px 4px !important; border: 1px solid #000 !important; }
+            .empresa-card .flex { padding: 0 !important; margin-bottom: 0px !important; }
+            .empresa-card input, .empresa-card select { font-size: 8.5px !important; padding: 0px !important; height: auto !important; }
+            table.cedula-table th, table.cedula-table td { padding: 0.5px 2px !important; font-size: 8.5px !important; line-height: 1.05 !important; }
+            .overflow-x-auto { overflow: visible !important; margin-bottom: 0px !important; }
+            .ruc-separator { background: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         }
     </style>
 </head>
@@ -112,7 +58,6 @@
                 <h2 class="text-xl font-bold text-slate-800">Acceso Restringido</h2>
                 <p class="text-xs text-slate-500">Ingrese su contraseña para acceder al Sistema de Cédulas Tributarias.</p>
             </div>
-            
             <form @submit.prevent="login()" class="space-y-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">CONTRASEÑA DE ACCESO</label>
@@ -127,22 +72,32 @@
     </div>
 
     <!-- Barra Superior de Control -->
-    <header class="max-w-7xl mx-auto bg-white shadow-sm rounded-lg p-4 mb-6 flex flex-wrap justify-between items-center print:hidden">
+    <header class="max-w-7xl mx-auto bg-white shadow-sm rounded-lg p-4 mb-6 flex flex-wrap justify-between items-center gap-3 print:hidden">
         <div>
             <h1 class="text-xl font-bold text-slate-800">📋 Cédula de Declaración Tributaria</h1>
-            <p class="text-xs text-slate-500">Navegación rápida con flechas del teclado y cálculos automáticos.</p>
+            <p class="text-xs text-slate-500">Conectado a Supabase · Navegación rápida con flechas del teclado.</p>
         </div>
-        <div class="flex items-center gap-3">
-            <select x-model="mesSeleccionado" class="border rounded px-3 py-1.5 text-sm font-semibold bg-slate-50">
-                <option value="NOVIEMBRE 2026">NOVIEMBRE 2026</option>
-                <option value="DICIEMBRE 2026">DICIEMBRE 2026</option>
-                <option value="ENERO 2027">ENERO 2027</option>
+        <div class="flex flex-wrap items-center gap-2">
+            <select x-model="mesSeleccionado" @change="cambiarPeriodo()" class="border rounded px-3 py-1.5 text-sm font-semibold bg-slate-50">
+                <template x-for="p in periodos" :key="p.periodo">
+                    <option :value="p.periodo" x-text="p.periodo"></option>
+                </template>
             </select>
+
+            <button @click="crearNuevoPeriodo()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm" title="Crear un nuevo mes heredando la tasa anterior">
+                + Nuevo Mes
+            </button>
+
+            <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 text-xs" title="Aplica a compras y ventas especiales de este mes">
+                <span class="font-semibold text-amber-800">Tasa Esp. Mes:</span>
+                <input type="text" x-model.number="impuestoMensualPeriodo" @input="aplicarTasaATodas()" class="w-14 text-center font-bold bg-white border border-amber-300 rounded px-1 py-0.5 text-amber-900">
+            </div>
+
             <button @click="guardarEnSupabase()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded text-sm font-medium shadow flex items-center gap-1.5" title="Guardar cambios en la nube">
                 ☁️ Guardar en Nube
             </button>
             <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium shadow">
-                🖨️ Imprimir / PDF (4 Ultra-Compactas)
+                🖨️ Imprimir / PDF
             </button>
             <button @click="cerrarSesion()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1.5 rounded text-sm font-medium shadow-sm" title="Cerrar sesión">
                 🔒 Salir
@@ -153,11 +108,19 @@
     <!-- Contenedor Principal de la Cédula -->
     <main class="max-w-7xl mx-auto bg-white shadow-lg rounded-xl p-8 border border-slate-300">
         
-        <!-- Título del Periodo -->
         <div class="periodo-titulo text-right font-bold text-lg mb-4 uppercase tracking-wider text-slate-700" x-text="mesSeleccionado"></div>
 
+        <!-- Estado de carga o vacío -->
+        <div x-show="cargando" class="text-center py-12 text-slate-500 text-sm">
+            Cargando declaraciones desde Supabase...
+        </div>
+
+        <div x-show="!cargando && empresas.length === 0" class="text-center py-12 text-slate-500 text-sm border-2 border-dashed border-slate-300 rounded-lg">
+            No hay registros guardados para <strong x-text="mesSeleccionado"></strong>. Haz clic en <strong>+ Agregar otra empresa a la cédula</strong> para empezar.
+        </div>
+
         <!-- Lista de Empresas / Cédulas -->
-        <div id="empresas-container" class="space-y-6">
+        <div id="empresas-container" class="space-y-6" x-show="!cargando">
             <template x-for="grupo in empresasAgrupadas" :key="grupo.digito">
                 <div class="space-y-3">
                     <!-- Separador Rojo de RUC -->
@@ -168,164 +131,153 @@
 
                     <!-- Tarjetas de Empresas del Grupo -->
                     <div class="space-y-4">
-                        <template x-for="(empresa, index) in grupo.empresas" :key="empresa.id">
+                        <template x-for="(empresa, index) in grupo.empresas" :key="empresa.tempId || empresa.id">
                             <div class="empresa-card border-2 border-slate-800 rounded-lg p-4 bg-white space-y-3">
-                    
-                    <!-- Cabecera de la empresa -->
-                    <div class="flex justify-between items-center border-b-2 border-slate-800 pb-1 bg-slate-50 px-2 py-0.5">
-                        <div class="flex items-center gap-3">
-                            <span class="font-bold text-xs text-slate-800" x-text="(index + 1) + '.'"></span>
-                            <input type="text" x-model="empresa.razon_social" class="font-bold text-xs bg-transparent border-b border-dashed border-slate-400 w-72 text-left px-1" placeholder="RAZON SOCIAL">
-                            <input type="text" x-model="empresa.ruc" class="text-[10px] font-mono bg-transparent border-b border-dashed border-slate-400 w-28 text-left px-1" placeholder="RUC" maxlength="11">
-                        </div>
-                        <div class="flex items-center gap-1">
-                            <select x-model="empresa.regimen" @change="cambiarRegimen(empresa)" class="font-bold text-[10px] border border-slate-400 px-1 py-0.5 rounded bg-white">
-                                <option value="RER">RER (1.5%)</option>
-                                <option value="RMT">RMT (1%)</option>
-                                <option value="RG">RG (1.5%)</option>
-                            </select>
-                            <button @click="eliminarEmpresaPorId(empresa.id)" class="text-slate-300 hover:text-red-600 font-bold text-xs px-1 py-0.5 rounded print:hidden" title="Eliminar empresa">×</button>
-                        </div>
-                    </div>
-
-                    <!-- Tabla Principal -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full cedula-table bg-white">
-                            <thead>
-                                <tr class="bg-slate-200 font-bold text-slate-800">
-                                    <th class="w-2/5 text-left">CONCEPTO</th>
-                                    <th class="w-24">B.I.</th>
-                                    <th class="w-24">I.G.V.</th>
-                                    <th class="w-28">DETALLE</th>
-                                    <th class="w-20">DETRACCIONES</th>
-                                    <th class="w-20">PERCEPCION</th>
-                                    <th class="w-20">RETENCION</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- Fila 1 -->
-                                <tr>
-                                    <td class="font-semibold text-slate-700 text-left">VENTAS NETAS 18%</td>
-                                    <td><input type="text" x-model.number="empresa.v_netas_18" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcV18(empresa).toFixed(2)"></td>
-                                    <td class="font-semibold text-slate-700 bg-slate-50">ANTERIOR</td>
-                                    <td><input type="text" x-model.number="empresa.det_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.per_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.ret_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                </tr>
-                                <!-- Fila 2 -->
-                                <tr>
-                                    <td class="font-semibold text-slate-700 text-left">VENTAS NETAS 15%</td>
-                                    <td><input type="text" x-model.number="empresa.v_netas_esp" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcVEsp(empresa).toFixed(2)"></td>
-                                    <td class="font-semibold text-slate-700 bg-slate-50">ACTUAL</td>
-                                    <td><input type="text" x-model.number="empresa.det_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.per_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.ret_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                </tr>
-                                <!-- Fila 3 -->
-                                <tr>
-                                    <td class="font-semibold text-slate-700 text-left">VENTAS NETAS NO GRAVADAS</td>
-                                    <td><input type="text" x-model.number="empresa.v_netas_nograv" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td class="bg-slate-100"></td>
-                                    <td class="font-semibold text-slate-700 bg-slate-50">SALDO</td>
-                                    <td><input type="text" x-model.number="empresa.det_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.per_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.ret_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                </tr>
-                                <!-- Fila 4 -->
-                                <tr>
-                                    <td class="font-semibold text-slate-700 text-left">(-) COMPRAS GRAVADAS 18%</td>
-                                    <td><input type="text" x-model.number="empresa.c_gravadas_18" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcC18(empresa).toFixed(2)"></td>
-                                    <td class="font-semibold text-slate-700 bg-slate-50">COMPENSACION</td>
-                                    <td><input type="text" x-model.number="empresa.det_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.per_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.ret_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                </tr>
-                                <!-- Fila 5 -->
-                                <tr>
-                                    <td class="font-semibold text-slate-700 text-left">(-) COMPRAS GRAVADAS 15%</td>
-                                    <td><input type="text" x-model.number="empresa.c_gravadas_esp" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcCEsp(empresa).toFixed(2)"></td>
-                                    <td class="font-semibold text-slate-700 bg-slate-50">SALDO REAL</td>
-                                    <td><input type="text" x-model.number="empresa.det_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.per_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td><input type="text" x-model.number="empresa.ret_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                </tr>
-                                <!-- Fila 6 -->
-                                <tr>
-                                    <td class="font-semibold text-slate-700 text-left">(-) COMPRAS NO GRAVADAS</td>
-                                    <td><input type="text" x-model.number="empresa.c_nogravadas" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                    <td class="bg-slate-100" colspan="5"></td>
-                                </tr>
-                                <!-- Crédito o Débito Fiscal -->
-                                <tr>
-                                    <td class="font-bold text-slate-800 text-left">CREDITO O DEBITO FISCAL</td>
-                                    <td class="bg-slate-100"></td>
-                                    <td class="bg-slate-50 text-right font-bold font-mono" x-text="empresa.cred_deb_fiscal.toFixed(2)"></td>
-                                    <td class="bg-slate-100" colspan="4"></td>
-                                </tr>
-                                <!-- Crédito Anterior -->
-                                <tr>
-                                    <td class="font-semibold text-red-700 text-left">(-) CREDITO ANTERIOR</td>
-                                    <td class="bg-slate-100"></td>
-                                    <td><input type="text" x-model.number="empresa.credito_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00" class="text-red-700"></td>
-                                    <td class="bg-slate-100" colspan="4"></td>
-                                </tr>
-                                <!-- Total Cred o Deb Fiscal -->
-                                <tr class="bg-slate-100 font-bold">
-                                    <td class="text-left">TOTAL CRED. O DEB. FISCAL</td>
-                                    <td class="bg-slate-100"></td>
-                                    <td class="text-right font-mono text-blue-900 bg-white border" x-text="empresa.total_cred_deb.toFixed(2)"></td>
-                                    <td class="bg-slate-100" colspan="4"></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Tabla de Impuesto a la Renta -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full cedula-table bg-white">
-                            <thead>
-                                <tr class="bg-slate-200 font-bold text-slate-800">
-                                    <th colspan="3" class="text-center">IMPUESTO A LA RENTA</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td class="w-1/2 text-left font-semibold text-slate-700">TOTAL RENTA A PAGAR (Ventas Totales × Tasa)</td>
-                                    <td class="w-1/4">
-                                        <div class="flex items-center justify-center gap-1">
-                                            <input type="text" x-model.number="empresa.renta_tasa" @input="calcular(empresa)" @keydown="navegarGrilla($event)" class="w-16 text-center font-bold bg-white border rounded">
-                                            <span>×</span>
-                                            <span class="font-mono font-bold px-1 bg-slate-50 border rounded text-right" x-text="baseVentasTotales(empresa).toFixed(2)"></span>
+                                <div class="flex justify-between items-center border-b-2 border-slate-800 pb-1 bg-slate-50 px-2 py-0.5">
+                                    <div class="flex items-center gap-3">
+                                        <span class="font-bold text-xs text-slate-800" x-text="(index + 1) + '.'"></span>
+                                        <input type="text" x-model="empresa.razon_social" class="font-bold text-xs bg-transparent border-b border-dashed border-slate-400 w-72 text-left px-1" placeholder="RAZON SOCIAL">
+                                        <input type="text" x-model="empresa.ruc" class="text-[10px] font-mono bg-transparent border-b border-dashed border-slate-400 w-24 text-left px-1" placeholder="RUC" maxlength="11">
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <div class="flex items-center gap-1 bg-amber-50 border border-amber-300 rounded px-1.5 py-0.5">
+                                            <span class="text-[9px] font-semibold text-amber-800">Tasa Esp.:</span>
+                                            <input type="text" x-model.number="empresa.tasa_especial" @input="calcular(empresa)" class="w-12 text-center text-[10px] font-bold bg-transparent text-amber-900" placeholder="0.105">
                                         </div>
-                                    </td>
-                                    <td class="w-1/4 bg-slate-50 text-right font-mono font-bold" x-text="empresa.renta_bruta.toFixed(2)"></td>
-                                </tr>
-                                <tr>
-                                    <td class="text-left font-semibold text-red-700">SALDO RENTA ANUAL</td>
-                                    <td class="bg-slate-100"></td>
-                                    <td><input type="text" x-model.number="empresa.saldo_renta_anual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" class="text-right text-red-700 font-bold"></td>
-                                </tr>
-                                <tr class="bg-slate-50 font-bold">
-                                    <td class="text-left">TOTAL A PAGAR O A FAVOR DE RENTA</td>
-                                    <td class="bg-slate-100"></td>
-                                    <td class="text-right font-mono text-green-700" x-text="empresa.renta_a_pagar.toFixed(2)"></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+                                        <select x-model="empresa.regimen" @change="cambiarRegimen(empresa)" class="font-bold text-[10px] border border-slate-400 px-1 py-0.5 rounded bg-white">
+                                            <option value="RER">RER (1.5%)</option>
+                                            <option value="RMT">RMT (1%)</option>
+                                            <option value="RG">RG (1.5%)</option>
+                                        </select>
+                                        <button @click="eliminarEmpresa(empresa)" class="text-slate-300 hover:text-red-600 font-bold text-xs px-1 py-0.5 rounded print:hidden" title="Eliminar empresa">×</button>
+                                    </div>
+                                </div>
 
-                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full cedula-table bg-white">
+                                        <thead>
+                                            <tr class="bg-slate-200 font-bold text-slate-800">
+                                                <th class="w-2/5 text-left">CONCEPTO</th>
+                                                <th class="w-24">B.I.</th>
+                                                <th class="w-24">I.G.V.</th>
+                                                <th class="w-28">DETALLE</th>
+                                                <th class="w-20">DETRACCIONES</th>
+                                                <th class="w-20">PERCEPCION</th>
+                                                <th class="w-20">RETENCION</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="font-semibold text-slate-700 text-left">VENTAS NETAS 18%</td>
+                                                <td><input type="text" x-model.number="empresa.v_netas_18" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcV18(empresa).toFixed(2)"></td>
+                                                <td class="font-semibold text-slate-700 bg-slate-50">ANTERIOR</td>
+                                                <td><input type="text" x-model.number="empresa.det_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="font-semibold text-slate-700 text-left">VENTAS NETAS <span class="text-amber-700 font-bold" x-text="((empresa.tasa_especial ?? impuestoMensualPeriodo) * 100).toFixed(1) + '%'"></span></td>
+                                                <td><input type="text" x-model.number="empresa.v_netas_esp" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcVEsp(empresa).toFixed(2)"></td>
+                                                <td class="font-semibold text-slate-700 bg-slate-50">ACTUAL</td>
+                                                <td><input type="text" x-model.number="empresa.det_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="font-semibold text-slate-700 text-left">VENTAS NETAS NO GRAVADAS</td>
+                                                <td><input type="text" x-model.number="empresa.v_netas_nograv" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td class="bg-slate-100"></td>
+                                                <td class="font-semibold text-slate-700 bg-slate-50">SALDO</td>
+                                                <td><input type="text" x-model.number="empresa.det_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="font-semibold text-slate-700 text-left">(-) COMPRAS GRAVADAS 18%</td>
+                                                <td><input type="text" x-model.number="empresa.c_gravadas_18" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcC18(empresa).toFixed(2)"></td>
+                                                <td class="font-semibold text-slate-700 bg-slate-50">COMPENSACION</td>
+                                                <td><input type="text" x-model.number="empresa.det_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="font-semibold text-slate-700 text-left">(-) COMPRAS GRAVADAS <span class="text-amber-700 font-bold" x-text="((empresa.tasa_especial ?? impuestoMensualPeriodo) * 100).toFixed(1) + '%'"></span></td>
+                                                <td><input type="text" x-model.number="empresa.c_gravadas_esp" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcCEsp(empresa).toFixed(2)"></td>
+                                                <td class="font-semibold text-slate-700 bg-slate-50">SALDO REAL</td>
+                                                <td><input type="text" x-model.number="empresa.det_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="font-semibold text-slate-700 text-left">(-) COMPRAS NO GRAVADAS</td>
+                                                <td><input type="text" x-model.number="empresa.c_nogravadas" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td class="bg-slate-100" colspan="5"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="font-bold text-slate-800 text-left">CREDITO O DEBITO FISCAL</td>
+                                                <td class="bg-slate-100"></td>
+                                                <td class="bg-slate-50 text-right font-bold font-mono" x-text="empresa.cred_deb_fiscal.toFixed(2)"></td>
+                                                <td class="bg-slate-100" colspan="4"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="font-semibold text-red-700 text-left">(-) CREDITO ANTERIOR</td>
+                                                <td class="bg-slate-100"></td>
+                                                <td><input type="text" x-model.number="empresa.credito_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00" class="text-red-700"></td>
+                                                <td class="bg-slate-100" colspan="4"></td>
+                                            </tr>
+                                            <tr class="bg-slate-100 font-bold">
+                                                <td class="text-left">TOTAL CRED. O DEB. FISCAL</td>
+                                                <td class="bg-slate-100"></td>
+                                                <td class="text-right font-mono text-blue-900 bg-white border" x-text="empresa.total_cred_deb.toFixed(2)"></td>
+                                                <td class="bg-slate-100" colspan="4"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div class="overflow-x-auto">
+                                    <table class="w-full cedula-table bg-white">
+                                        <thead>
+                                            <tr class="bg-slate-200 font-bold text-slate-800">
+                                                <th colspan="3" class="text-center">IMPUESTO A LA RENTA</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td class="w-1/2 text-left font-semibold text-slate-700">TOTAL RENTA A PAGAR (Ventas Totales × Tasa)</td>
+                                                <td class="w-1/4">
+                                                    <div class="flex items-center justify-center gap-1">
+                                                        <input type="text" x-model.number="empresa.renta_tasa" @input="calcular(empresa)" @keydown="navegarGrilla($event)" class="w-16 text-center font-bold bg-white border rounded">
+                                                        <span>×</span>
+                                                        <span class="font-mono font-bold px-1 bg-slate-50 border rounded text-right" x-text="baseVentasTotales(empresa).toFixed(2)"></span>
+                                                    </div>
+                                                </td>
+                                                <td class="w-1/4 bg-slate-50 text-right font-mono font-bold" x-text="empresa.renta_bruta.toFixed(2)"></td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-left font-semibold text-red-700">SALDO RENTA ANUAL</td>
+                                                <td class="bg-slate-100"></td>
+                                                <td><input type="text" x-model.number="empresa.saldo_renta_anual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" class="text-right text-red-700 font-bold"></td>
+                                            </tr>
+                                            <tr class="bg-slate-50 font-bold">
+                                                <td class="text-left">TOTAL A PAGAR O A FAVOR DE RENTA</td>
+                                                <td class="bg-slate-100"></td>
+                                                <td class="text-right font-mono text-green-700" x-text="empresa.renta_a_pagar.toFixed(2)"></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </template>
                     </div>
                 </div>
             </template>
         </div>
 
-        <!-- Botón para agregar más empresas -->
         <div class="mt-6 text-center print:hidden">
             <button @click="agregarEmpresa()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-lg text-sm shadow">
                 + Agregar otra empresa a la cédula
@@ -336,7 +288,6 @@
 
     <script>
         function plantillaApp() {
-            // Verificar si la sesión de 8 horas sigue vigente
             const authTime = localStorage.getItem('contable_auth_time');
             const ochoHoras = 8 * 60 * 60 * 1000;
             const sesionValida = authTime && (Date.now() - parseInt(authTime) < ochoHoras);
@@ -350,8 +301,120 @@
                 autenticado: sesionValida,
                 passwordInput: '',
                 loginError: '',
+                cargando: false,
+                periodos: [],
+                mesSeleccionado: '',
+                impuestoMensualPeriodo: 0.105,
+                empresas: [],
+
+                async init() {
+                    await this.cargarPeriodos();
+                },
+
+                async cargarPeriodos() {
+                    if (!db) return;
+                    const { data, error } = await db
+                        .from('configuracion_periodos')
+                        .select('id, periodo, impuesto_mensual, notas')
+                        .order('id', { ascending: true });
+
+                    if (error) {
+                        console.error('Error al cargar periodos:', error.message);
+                        return;
+                    }
+
+                    if (data && data.length > 0) {
+                        this.periodos = data;
+                        if (!this.mesSeleccionado) {
+                            this.mesSeleccionado = data[0].periodo;
+                        }
+                        await this.cambiarPeriodo();
+                    }
+                },
+
+                async cambiarPeriodo() {
+                    const encontrado = this.periodos.find(p => p.periodo === this.mesSeleccionado);
+                    if (encontrado) {
+                        this.impuestoMensualPeriodo = parseFloat(encontrado.impuesto_mensual) || 0.105;
+                    }
+                    await this.cargarEmpresasPeriodo();
+                },
+
+                async cargarEmpresasPeriodo() {
+                    if (!db || !this.mesSeleccionado) return;
+                    this.cargando = true;
+                    const { data, error } = await db
+                        .from('declaraciones_empresas')
+                        .select('*')
+                        .eq('periodo', this.mesSeleccionado)
+                        .order('id', { ascending: true });
+
+                    if (error) {
+                        console.error('Error al cargar empresas:', error.message);
+                        this.empresas = [];
+                    } else {
+                        this.empresas = (data || []).map(row => {
+                            const emp = {
+                                ...row,
+                                esNueva: false,
+                                tasa_especial: row.tasa_especial !== null && row.tasa_especial !== undefined
+                                    ? parseFloat(row.tasa_especial)
+                                    : this.impuestoMensualPeriodo,
+                                cred_deb_fiscal: 0,
+                                total_cred_deb: 0,
+                                renta_bruta: 0,
+                                renta_a_pagar: 0
+                            };
+                            this.calcular(emp);
+                            return emp;
+                        });
+                    }
+                    this.cargando = false;
+                },
+
+                aplicarTasaATodas() {
+                    const tasa = parseFloat(this.impuestoMensualPeriodo) || 0.105;
+                    this.empresas.forEach(emp => {
+                        emp.tasa_especial = tasa;
+                        this.calcular(emp);
+                    });
+                },
+
+                async crearNuevoPeriodo() {
+                    const nombre = prompt('Ingrese el nombre del nuevo periodo (ej. FEBRERO 2027):');
+                    if (!nombre || !nombre.trim()) return;
+                    const periodoLimpio = nombre.trim().toUpperCase();
+
+                    if (this.periodos.some(p => p.periodo === periodoLimpio)) {
+                        alert('Ese periodo ya existe.');
+                        this.mesSeleccionado = periodoLimpio;
+                        await this.cambiarPeriodo();
+                        return;
+                    }
+
+                    const tasaHeredada = this.periodos.length > 0
+                        ? parseFloat(this.periodos[this.periodos.length - 1].impuesto_mensual)
+                        : this.impuestoMensualPeriodo;
+
+                    if (db) {
+                        const { data, error } = await db
+                            .from('configuracion_periodos')
+                            .insert([{ periodo: periodoLimpio, impuesto_mensual: tasaHeredada, notas: 'Creado desde el sistema' }])
+                            .select()
+                            .single();
+
+                        if (error) {
+                            alert('❌ Error al crear el periodo: ' + error.message);
+                            return;
+                        }
+                        this.periodos.push(data);
+                    }
+                    this.mesSeleccionado = periodoLimpio;
+                    await this.cambiarPeriodo();
+                },
+
                 login() {
-                    const passwordCorrecta = 'Contable2026*';
+                    const passwordCorrecta = '  ';
                     if (this.passwordInput === passwordCorrecta) {
                         this.autenticado = true;
                         localStorage.setItem('contable_auth', 'true');
@@ -361,127 +424,54 @@
                         this.loginError = 'Contraseña incorrecta. Intente nuevamente.';
                     }
                 },
+
                 cerrarSesion() {
                     this.autenticado = false;
                     localStorage.removeItem('contable_auth');
                     localStorage.removeItem('contable_auth_time');
                     this.passwordInput = '';
                 },
-                mesSeleccionado: 'NOVIEMBRE 2026',
-                empresas: [
-                    {
-                        id: 1,
-                        razon_social: 'EMPRESA EJEMPLO S.A.C.',
-                        ruc: '20123456789',
-                        regimen: 'RMT',
-                        v_netas_18: 1000, v_netas_esp: 1000, v_netas_nograv: 500,
-                        c_gravadas_18: 800, c_gravadas_esp: 800, c_nogravadas: 600,
-                        det_anterior: 0, det_actual: 0, det_saldo: 0, det_compensacion: 0, det_saldoreal: 0,
-                        per_anterior: 0, per_actual: 0, per_saldo: 0, per_compensacion: 0, per_saldoreal: 0,
-                        ret_anterior: 0, ret_actual: 0, ret_saldo: 0, ret_compensacion: 0, ret_saldoreal: 0,
-                        credito_anterior: -200,
-                        cred_deb_fiscal: 66,
-                        total_cred_deb: -134,
-                        renta_tasa: 0.01,
-                        renta_bruta: 25,
-                        saldo_renta_anual: -500,
-                        renta_a_pagar: -475
-                    },
-                    {
-                        id: 2,
-                        razon_social: 'SEGUNDA EMPRESA S.A.',
-                        ruc: '20987654321',
-                        regimen: 'RER',
-                        v_netas_18: 2000, v_netas_esp: 0, v_netas_nograv: 0,
-                        c_gravadas_18: 1500, c_gravadas_esp: 0, c_nogravadas: 0,
-                        det_anterior: 0, det_actual: 0, det_saldo: 0, det_compensacion: 0, det_saldoreal: 0,
-                        per_anterior: 0, per_actual: 0, per_saldo: 0, per_compensacion: 0, per_saldoreal: 0,
-                        ret_anterior: 0, ret_actual: 0, ret_saldo: 0, ret_compensacion: 0, ret_saldoreal: 0,
-                        credito_anterior: 0,
-                        cred_deb_fiscal: 90,
-                        total_cred_deb: 90,
-                        renta_tasa: 0.015,
-                        renta_bruta: 30,
-                        saldo_renta_anual: 0,
-                        renta_a_pagar: 30
-                    },
-                    {
-                        id: 3,
-                        razon_social: 'TERCERA EMPRESA S.R.L.',
-                        ruc: '20555555551',
-                        regimen: 'RG',
-                        v_netas_18: 3000, v_netas_esp: 0, v_netas_nograv: 0,
-                        c_gravadas_18: 2000, c_gravadas_esp: 0, c_nogravadas: 0,
-                        det_anterior: 0, det_actual: 0, det_saldo: 0, det_compensacion: 0, det_saldoreal: 0,
-                        per_anterior: 0, per_actual: 0, per_saldo: 0, per_compensacion: 0, per_saldoreal: 0,
-                        ret_anterior: 0, ret_actual: 0, ret_saldo: 0, ret_compensacion: 0, ret_saldoreal: 0,
-                        credito_anterior: 0,
-                        cred_deb_fiscal: 180,
-                        total_cred_deb: 180,
-                        renta_tasa: 0.015,
-                        renta_bruta: 45,
-                        saldo_renta_anual: 0,
-                        renta_a_pagar: 45
-                    },
-                    {
-                        id: 4,
-                        razon_social: 'CUARTA EMPRESA S.A.C.',
-                        ruc: '20444444441',
-                        regimen: 'RMT',
-                        v_netas_18: 1500, v_netas_esp: 0, v_netas_nograv: 0,
-                        c_gravadas_18: 1000, c_gravadas_esp: 0, c_nogravadas: 0,
-                        det_anterior: 0, det_actual: 0, det_saldo: 0, det_compensacion: 0, det_saldoreal: 0,
-                        per_anterior: 0, per_actual: 0, per_saldo: 0, per_compensacion: 0, per_saldoreal: 0,
-                        ret_anterior: 0, ret_actual: 0, ret_saldo: 0, ret_compensacion: 0, ret_saldoreal: 0,
-                        credito_anterior: 0,
-                        cred_deb_fiscal: 90,
-                        total_cred_deb: 90,
-                        renta_tasa: 0.01,
-                        renta_bruta: 15,
-                        saldo_renta_anual: 0,
-                        renta_a_pagar: 15
-                    }
-                ],
+
                 cambiarRegimen(empresa) {
-                    if (empresa.regimen === 'RMT') {
-                        empresa.renta_tasa = 0.01;
-                    } else {
-                        empresa.renta_tasa = 0.015;
-                    }
+                    empresa.renta_tasa = empresa.regimen === 'RMT' ? 0.01 : 0.015;
                     this.calcular(empresa);
                 },
+
                 calcV18(e) { return (parseFloat(e.v_netas_18) || 0) * 0.18; },
-                calcVEsp(e) { return (parseFloat(e.v_netas_esp) || 0) * 0.15; },
+                calcVEsp(e) {
+                    const tasaEsp = parseFloat(e.tasa_especial ?? this.impuestoMensualPeriodo) || 0.105;
+                    return (parseFloat(e.v_netas_esp) || 0) * tasaEsp;
+                },
                 calcC18(e) { return (parseFloat(e.c_gravadas_18) || 0) * 0.18; },
-                calcCEsp(e) { return (parseFloat(e.c_gravadas_esp) || 0) * 0.15; },
+                calcCEsp(e) {
+                    const tasaEsp = parseFloat(e.tasa_especial ?? this.impuestoMensualPeriodo) || 0.105;
+                    return (parseFloat(e.c_gravadas_esp) || 0) * tasaEsp;
+                },
                 baseVentasTotales(e) {
                     return (parseFloat(e.v_netas_18) || 0) + (parseFloat(e.v_netas_esp) || 0) + (parseFloat(e.v_netas_nograv) || 0);
                 },
                 calcular(e) {
                     let igvVentas = this.calcV18(e) + this.calcVEsp(e);
                     let igvCompras = this.calcC18(e) + this.calcCEsp(e);
-                    
                     e.cred_deb_fiscal = igvVentas - igvCompras;
                     e.total_cred_deb = e.cred_deb_fiscal + (parseFloat(e.credito_anterior) || 0);
-
                     let tasaRenta = parseFloat(e.renta_tasa) || 0;
                     let baseVentas = this.baseVentasTotales(e);
                     e.renta_bruta = baseVentas * tasaRenta;
                     e.renta_a_pagar = e.renta_bruta + (parseFloat(e.saldo_renta_anual) || 0);
                 },
+
                 navegarGrilla(event) {
                     const input = event.target;
                     const cell = input.closest('td');
                     const row = cell.closest('tr');
                     const table = row.closest('table');
-                    
                     const rows = Array.from(table.querySelectorAll('tr'));
                     const rowIndex = rows.indexOf(row);
                     const cells = Array.from(row.querySelectorAll('td'));
                     const cellIndex = cells.indexOf(cell);
 
                     let targetCell = null;
-
                     if (event.key === 'ArrowDown') {
                         let nextRow = rows[rowIndex + 1];
                         if (nextRow) targetCell = nextRow.querySelectorAll('td')[cellIndex];
@@ -505,83 +495,117 @@
                         }
                     }
                 },
+
                 agregarEmpresa() {
                     this.empresas.push({
-                        id: Date.now(),
+                        tempId: 'new_' + Date.now(),
+                        esNueva: true,
                         razon_social: 'NUEVA EMPRESA S.A.C.',
                         ruc: '20000000000',
                         regimen: 'RER',
+                        tasa_especial: this.impuestoMensualPeriodo,
                         v_netas_18: 0, v_netas_esp: 0, v_netas_nograv: 0,
                         c_gravadas_18: 0, c_gravadas_esp: 0, c_nogravadas: 0,
                         det_anterior: 0, det_actual: 0, det_saldo: 0, det_compensacion: 0, det_saldoreal: 0,
                         per_anterior: 0, per_actual: 0, per_saldo: 0, per_compensacion: 0, per_saldoreal: 0,
                         ret_anterior: 0, ret_actual: 0, ret_saldo: 0, ret_compensacion: 0, ret_saldoreal: 0,
                         credito_anterior: 0,
-                        cred_deb_fiscal: 0,
-                        total_cred_deb: 0,
-                        renta_tasa: 0.015,
-                        renta_bruta: 0,
-                        saldo_renta_anual: 0,
-                        renta_a_pagar: 0
+                        cred_deb_fiscal: 0, total_cred_deb: 0,
+                        renta_tasa: 0.015, renta_bruta: 0,
+                        saldo_renta_anual: 0, renta_a_pagar: 0
                     });
                 },
-                eliminarEmpresaPorId(id) {
-                    if (this.empresas.length > 1) {
-                        this.empresas = this.empresas.filter(e => e.id !== id);
-                    } else {
-                        alert('Debe haber al menos una empresa en la cédula.');
+
+                async eliminarEmpresa(emp) {
+                    if (!confirm(`¿Eliminar "${emp.razon_social}"?`)) return;
+                    if (!emp.esNueva && emp.id && db) {
+                        const { error } = await db.from('declaraciones_empresas').delete().eq('id', emp.id);
+                        if (error) {
+                            alert('❌ Error al eliminar en Supabase: ' + error.message);
+                            return;
+                        }
                     }
+                    this.empresas = this.empresas.filter(e => e !== emp);
                 },
+
                 async guardarEnSupabase() {
                     if (!db) {
                         alert('Supabase no está conectado correctamente.');
                         return;
                     }
                     try {
-                        // Opcional: limpiar y reinsertar o actualizar por periodo
+                        const tasaActual = parseFloat(this.impuestoMensualPeriodo) || 0.105;
+                        await db
+                            .from('configuracion_periodos')
+                            .upsert(
+                                { periodo: this.mesSeleccionado, impuesto_mensual: tasaActual },
+                                { onConflict: 'periodo' }
+                            );
+
+                        const idxPeriodo = this.periodos.findIndex(p => p.periodo === this.mesSeleccionado);
+                        if (idxPeriodo !== -1) this.periodos[idxPeriodo].impuesto_mensual = tasaActual;
+
                         for (let emp of this.empresas) {
                             const payload = {
                                 periodo: this.mesSeleccionado,
                                 razon_social: emp.razon_social,
                                 ruc: emp.ruc,
                                 regimen: emp.regimen,
-                                v_netas_18: emp.v_netas_18,
-                                v_netas_esp: emp.v_netas_esp,
-                                v_netas_nograv: emp.v_netas_nograv,
-                                c_gravadas_18: emp.c_gravadas_18,
-                                c_gravadas_esp: emp.c_gravadas_esp,
-                                c_nogravadas: emp.c_nogravadas,
-                                det_anterior: emp.det_anterior,
-                                det_actual: emp.det_actual,
-                                det_saldo: emp.det_saldo,
-                                det_compensacion: emp.det_compensacion,
-                                det_saldoreal: emp.det_saldoreal,
-                                per_anterior: emp.per_anterior,
-                                per_actual: emp.per_actual,
-                                per_saldo: emp.per_saldo,
-                                per_compensacion: emp.per_compensacion,
-                                per_saldoreal: emp.per_saldoreal,
-                                ret_anterior: emp.ret_anterior,
-                                ret_actual: emp.ret_actual,
-                                ret_saldo: emp.ret_saldo,
-                                ret_compensacion: emp.ret_compensacion,
-                                ret_saldoreal: emp.ret_saldoreal,
-                                credito_anterior: emp.credito_anterior,
-                                renta_tasa: emp.renta_tasa,
-                                saldo_renta_anual: emp.saldo_renta_anual
+                                tasa_especial: emp.tasa_especial ?? tasaActual,
+                                v_netas_18: emp.v_netas_18 || 0,
+                                v_netas_esp: emp.v_netas_esp || 0,
+                                v_netas_nograv: emp.v_netas_nograv || 0,
+                                c_gravadas_18: emp.c_gravadas_18 || 0,
+                                c_gravadas_esp: emp.c_gravadas_esp || 0,
+                                c_nogravadas: emp.c_nogravadas || 0,
+                                det_anterior: emp.det_anterior || 0,
+                                det_actual: emp.det_actual || 0,
+                                det_saldo: emp.det_saldo || 0,
+                                det_compensacion: emp.det_compensacion || 0,
+                                det_saldoreal: emp.det_saldoreal || 0,
+                                per_anterior: emp.per_anterior || 0,
+                                per_actual: emp.per_actual || 0,
+                                per_saldo: emp.per_saldo || 0,
+                                per_compensacion: emp.per_compensacion || 0,
+                                per_saldoreal: emp.per_saldoreal || 0,
+                                ret_anterior: emp.ret_anterior || 0,
+                                ret_actual: emp.ret_actual || 0,
+                                ret_saldo: emp.ret_saldo || 0,
+                                ret_compensacion: emp.ret_compensacion || 0,
+                                ret_saldoreal: emp.ret_saldoreal || 0,
+                                credito_anterior: emp.credito_anterior || 0,
+                                renta_tasa: emp.renta_tasa || 0,
+                                saldo_renta_anual: emp.saldo_renta_anual || 0
                             };
-                            
-                            const { error } = await db.from('declaraciones_empresas').insert([payload]);
-                            if (error) console.error('Error al guardar empresa:', error.message);
+
+                            if (emp.esNueva || !emp.id) {
+                                const { data, error } = await db
+                                    .from('declaraciones_empresas')
+                                    .insert([payload])
+                                    .select()
+                                    .single();
+                                if (error) {
+                                    console.error('Error al insertar:', error.message);
+                                } else if (data) {
+                                    emp.id = data.id;
+                                    emp.esNueva = false;
+                                }
+                            } else {
+                                const { error } = await db
+                                    .from('declaraciones_empresas')
+                                    .update(payload)
+                                    .eq('id', emp.id);
+                                if (error) console.error('Error al actualizar:', error.message);
+                            }
                         }
-                        alert('✅ ¡Todas las declaraciones del periodo ' + this.mesSeleccionado + ' se han guardado exitosamente en Supabase!');
+                        alert('✅ ¡Todas las declaraciones de ' + this.mesSeleccionado + ' se guardaron en Supabase!');
                     } catch (err) {
                         console.error(err);
                         alert('❌ Ocurrió un error al guardar en la nube.');
                     }
                 },
+
                 get empresasAgrupadas() {
-                    // Orden de cronograma SUNAT: 0, 1, 2, 3, 4, 5, 6, 7, 8, 9
                     const ordenDigitos = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
                     let grupos = {};
                     ordenDigitos.forEach(d => grupos[d] = []);
@@ -589,24 +613,15 @@
                     this.empresas.forEach(empresa => {
                         let rucStr = (empresa.ruc || '').trim();
                         let ultimoDigito = rucStr.length > 0 ? rucStr.charAt(rucStr.length - 1) : '0';
-                        if (!grupos[ultimoDigito]) {
-                            grupos[ultimoDigito] = [];
-                        }
+                        if (!grupos[ultimoDigito]) grupos[ultimoDigito] = [];
                         grupos[ultimoDigito].push(empresa);
                     });
 
-                    let resultado = [];
-                    ordenDigitos.forEach(d => {
-                        if (grupos[d].length > 0) {
-                            resultado.push({
-                                digito: d,
-                                empresas: grupos[d]
-                            });
-                        }
-                    });
-                    return resultado;
+                    return ordenDigitos
+                        .filter(d => grupos[d].length > 0)
+                        .map(d => ({ digito: d, empresas: grupos[d] }));
                 }
-            }
+            };
         }
     </script>
 </body>
