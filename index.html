@@ -94,11 +94,11 @@
             <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 text-xs" title="Aplica a compras y ventas especiales de este mes">
                 <span class="font-semibold text-amber-800">Tasa Esp. Mes:</span>
                 <input type="text" x-model.number="impuestoMensualPeriodo" @input="aplicarTasaATodas()" class="w-14 text-center font-bold bg-white border border-amber-300 rounded px-1 py-0.5 text-amber-900">
+                <button @click="guardarTasaPeriodo()" :disabled="guardandoTasa" class="bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white px-2 py-0.5 rounded font-semibold transition" title="Guardar la tasa especial de este mes en Supabase">
+                    <span x-text="guardandoTasa ? '...' : 'Guardar'"></span>
+                </button>
             </div>
 
-            <button @click="guardarEnSupabase()" :disabled="guardando" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white px-4 py-1.5 rounded text-sm font-medium shadow flex items-center gap-1.5" title="Guardar cambios en la nube">
-                <span x-text="guardando ? '⏳ Guardando...' : '☁️ Guardar en Nube'"></span>
-            </button>
             <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium shadow">
                 🖨️ Imprimir / PDF
             </button>
@@ -140,22 +140,35 @@
                     <div class="space-y-4">
                         <template x-for="(empresa, index) in grupo.empresas" :key="empresa.tempId || empresa.id">
                             <div class="empresa-card border-2 border-slate-800 rounded-lg p-4 bg-white space-y-3">
-                                <div class="flex justify-between items-center border-b-2 border-slate-800 pb-1 bg-slate-50 px-2 py-0.5">
+                                <div class="flex flex-wrap justify-between items-center gap-2 border-b-2 border-slate-800 pb-1 bg-slate-50 px-2 py-0.5">
                                     <div class="flex items-center gap-3">
                                         <span class="font-bold text-xs text-slate-800" x-text="(index + 1) + '.'"></span>
-                                        <input type="text" x-model="empresa.razon_social" class="font-bold text-xs bg-transparent border-b border-dashed border-slate-400 w-72 text-left px-1" placeholder="RAZON SOCIAL">
-                                        <input type="text" x-model="empresa.ruc" class="text-[10px] font-mono bg-transparent border-b border-dashed border-slate-400 w-24 text-left px-1" placeholder="RUC" maxlength="11">
+                                        <input type="text" x-model="empresa.razon_social" @input="empresa.mensajeEstado = ''" class="font-bold text-xs bg-transparent border-b border-dashed border-slate-400 w-72 text-left px-1" placeholder="RAZON SOCIAL">
+                                        <input type="text" x-model="empresa.ruc" @input="empresa.mensajeEstado = ''" class="text-[10px] font-mono bg-transparent border-b border-dashed border-slate-400 w-24 text-left px-1" placeholder="RUC" maxlength="11">
                                     </div>
                                     <div class="flex items-center gap-2">
                                         <div class="flex items-center gap-1 bg-amber-50 border border-amber-300 rounded px-1.5 py-0.5">
                                             <span class="text-[9px] font-semibold text-amber-800">Tasa Esp.:</span>
-                                            <input type="text" x-model.number="empresa.tasa_especial" @input="calcular(empresa)" class="w-12 text-center text-[10px] font-bold bg-transparent text-amber-900" placeholder="0.105">
+                                            <input type="text" x-model.number="empresa.tasa_especial" @input="calcular(empresa); empresa.mensajeEstado = ''" class="w-12 text-center text-[10px] font-bold bg-transparent text-amber-900" placeholder="0.105">
                                         </div>
-                                        <select x-model="empresa.regimen" @change="cambiarRegimen(empresa)" class="font-bold text-[10px] border border-slate-400 px-1 py-0.5 rounded bg-white">
+                                        <select x-model="empresa.regimen" @change="cambiarRegimen(empresa); empresa.mensajeEstado = ''" class="font-bold text-[10px] border border-slate-400 px-1 py-0.5 rounded bg-white">
                                             <option value="RER">RER (1.5%)</option>
                                             <option value="RMT">RMT (1%)</option>
                                             <option value="RG">RG (1.5%)</option>
                                         </select>
+
+                                        <!-- Botón individual de guardado (INSERT o UPDATE) -->
+                                        <button
+                                            @click="guardarEmpresa(empresa)"
+                                            :disabled="empresa.guardando"
+                                            class="print:hidden bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[10px] font-semibold px-2.5 py-1 rounded shadow-sm transition flex items-center gap-1"
+                                            :title="empresa.esNueva ? 'Insertar nueva declaración en Supabase' : 'Actualizar esta declaración en Supabase'">
+                                            <span x-text="empresa.guardando ? '⏳ Guardando...' : (empresa.esNueva ? '💾 Crear' : '💾 Guardar')"></span>
+                                        </button>
+
+                                        <!-- Etiqueta de confirmación rápida -->
+                                        <span x-show="empresa.mensajeEstado" class="print:hidden text-[10px] font-bold text-emerald-700" x-text="empresa.mensajeEstado"></span>
+
                                         <button @click="eliminarEmpresa(empresa)" class="text-slate-300 hover:text-red-600 font-bold text-xs px-1 py-0.5 rounded print:hidden" title="Eliminar empresa">×</button>
                                     </div>
                                 </div>
@@ -176,52 +189,52 @@
                                         <tbody>
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">VENTAS NETAS 18%</td>
-                                                <td><input type="text" x-model.number="empresa.v_netas_18" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.v_netas_18" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcV18(empresa).toFixed(2)"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">ANTERIOR</td>
-                                                <td><input type="text" x-model.number="empresa.det_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.per_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.ret_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.det_anterior" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_anterior" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_anterior" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                             </tr>
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">VENTAS NETAS <span class="text-amber-700 font-bold" x-text="((empresa.tasa_especial ?? impuestoMensualPeriodo) * 100).toFixed(1) + '%'"></span></td>
-                                                <td><input type="text" x-model.number="empresa.v_netas_esp" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.v_netas_esp" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcVEsp(empresa).toFixed(2)"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">ACTUAL</td>
-                                                <td><input type="text" x-model.number="empresa.det_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.per_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.ret_actual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.det_actual" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_actual" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_actual" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                             </tr>
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">VENTAS NETAS NO GRAVADAS</td>
-                                                <td><input type="text" x-model.number="empresa.v_netas_nograv" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.v_netas_nograv" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td class="bg-slate-100"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">SALDO</td>
-                                                <td><input type="text" x-model.number="empresa.det_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.per_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.ret_saldo" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.det_saldo" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_saldo" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_saldo" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                             </tr>
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">(-) COMPRAS GRAVADAS 18%</td>
-                                                <td><input type="text" x-model.number="empresa.c_gravadas_18" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.c_gravadas_18" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcC18(empresa).toFixed(2)"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">COMPENSACION</td>
-                                                <td><input type="text" x-model.number="empresa.det_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.per_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.ret_compensacion" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.det_compensacion" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_compensacion" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_compensacion" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                             </tr>
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">(-) COMPRAS GRAVADAS <span class="text-amber-700 font-bold" x-text="((empresa.tasa_especial ?? impuestoMensualPeriodo) * 100).toFixed(1) + '%'"></span></td>
-                                                <td><input type="text" x-model.number="empresa.c_gravadas_esp" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.c_gravadas_esp" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcCEsp(empresa).toFixed(2)"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">SALDO REAL</td>
-                                                <td><input type="text" x-model.number="empresa.det_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.per_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td><input type="text" x-model.number="empresa.ret_saldoreal" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.det_saldoreal" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.per_saldoreal" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.ret_saldoreal" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                             </tr>
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">(-) COMPRAS NO GRAVADAS</td>
-                                                <td><input type="text" x-model.number="empresa.c_nogravadas" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
+                                                <td><input type="text" x-model.number="empresa.c_nogravadas" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td class="bg-slate-100" colspan="5"></td>
                                             </tr>
                                             <tr>
@@ -233,7 +246,7 @@
                                             <tr>
                                                 <td class="font-semibold text-red-700 text-left">(-) CREDITO ANTERIOR</td>
                                                 <td class="bg-slate-100"></td>
-                                                <td><input type="text" x-model.number="empresa.credito_anterior" @input="calcular(empresa)" @keydown="navegarGrilla($event)" placeholder="0.00" class="text-red-700"></td>
+                                                <td><input type="text" x-model.number="empresa.credito_anterior" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00" class="text-red-700"></td>
                                                 <td class="bg-slate-100" colspan="4"></td>
                                             </tr>
                                             <tr class="bg-slate-100 font-bold">
@@ -258,7 +271,7 @@
                                                 <td class="w-1/2 text-left font-semibold text-slate-700">TOTAL RENTA A PAGAR (Ventas Totales × Tasa)</td>
                                                 <td class="w-1/4">
                                                     <div class="flex items-center justify-center gap-1">
-                                                        <input type="text" x-model.number="empresa.renta_tasa" @input="calcular(empresa)" @keydown="navegarGrilla($event)" class="w-16 text-center font-bold bg-white border rounded">
+                                                        <input type="text" x-model.number="empresa.renta_tasa" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" class="w-16 text-center font-bold bg-white border rounded">
                                                         <span>×</span>
                                                         <span class="font-mono font-bold px-1 bg-slate-50 border rounded text-right" x-text="baseVentasTotales(empresa).toFixed(2)"></span>
                                                     </div>
@@ -268,7 +281,7 @@
                                             <tr>
                                                 <td class="text-left font-semibold text-red-700">SALDO RENTA ANUAL</td>
                                                 <td class="bg-slate-100"></td>
-                                                <td><input type="text" x-model.number="empresa.saldo_renta_anual" @input="calcular(empresa)" @keydown="navegarGrilla($event)" class="text-right text-red-700 font-bold"></td>
+                                                <td><input type="text" x-model.number="empresa.saldo_renta_anual" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" class="text-right text-red-700 font-bold"></td>
                                             </tr>
                                             <tr class="bg-slate-50 font-bold">
                                                 <td class="text-left">TOTAL A PAGAR O A FAVOR DE RENTA</td>
@@ -309,7 +322,7 @@
                 passwordInput: '',
                 loginError: '',
                 cargando: false,
-                guardando: false,
+                guardandoTasa: false,
                 busqueda: '',
                 periodos: [],
                 mesSeleccionado: '',
@@ -366,6 +379,8 @@
                             const emp = {
                                 ...row,
                                 esNueva: false,
+                                guardando: false,
+                                mensajeEstado: '',
                                 tasa_especial: row.tasa_especial !== null && row.tasa_especial !== undefined
                                     ? parseFloat(row.tasa_especial)
                                     : this.impuestoMensualPeriodo,
@@ -387,6 +402,29 @@
                         emp.tasa_especial = tasa;
                         this.calcular(emp);
                     });
+                },
+
+                async guardarTasaPeriodo() {
+                    if (!db || !this.mesSeleccionado) return;
+                    this.guardandoTasa = true;
+                    try {
+                        const tasaActual = parseFloat(this.impuestoMensualPeriodo) || 0.105;
+                        const { error } = await db
+                            .from('configuracion_periodos')
+                            .upsert(
+                                { periodo: this.mesSeleccionado, impuesto_mensual: tasaActual },
+                                { onConflict: 'periodo' }
+                            );
+                        if (error) {
+                            alert('❌ Error al guardar la tasa del mes: ' + error.message);
+                        } else {
+                            const idx = this.periodos.findIndex(p => p.periodo === this.mesSeleccionado);
+                            if (idx !== -1) this.periodos[idx].impuesto_mensual = tasaActual;
+                            alert(`✅ Tasa de ${this.mesSeleccionado} actualizada a ${tasaActual}`);
+                        }
+                    } finally {
+                        this.guardandoTasa = false;
+                    }
                 },
 
                 async crearNuevoPeriodo() {
@@ -509,6 +547,8 @@
                     this.empresas.push({
                         tempId: 'new_' + Date.now(),
                         esNueva: true,
+                        guardando: false,
+                        mensajeEstado: '',
                         razon_social: 'NUEVA EMPRESA S.A.C.',
                         ruc: '20000000000',
                         regimen: 'RER',
@@ -537,97 +577,78 @@
                     this.empresas = this.empresas.filter(e => e !== emp);
                 },
 
-                async guardarEnSupabase() {
+                async guardarEmpresa(emp) {
                     if (!db) {
                         alert('Supabase no está conectado correctamente.');
                         return;
                     }
-                    this.guardando = true;
-                    let errores = 0;
+                    emp.guardando = true;
+                    emp.mensajeEstado = '';
                     try {
                         const tasaActual = parseFloat(this.impuestoMensualPeriodo) || 0.105;
-                        const { error: errPeriodo } = await db
-                            .from('configuracion_periodos')
-                            .upsert(
-                                { periodo: this.mesSeleccionado, impuesto_mensual: tasaActual },
-                                { onConflict: 'periodo' }
-                            );
-                        if (errPeriodo) {
-                            console.error('Error al guardar periodo:', errPeriodo.message);
-                            errores++;
-                        } else {
-                            const idxPeriodo = this.periodos.findIndex(p => p.periodo === this.mesSeleccionado);
-                            if (idxPeriodo !== -1) this.periodos[idxPeriodo].impuesto_mensual = tasaActual;
-                        }
+                        const payload = {
+                            periodo: this.mesSeleccionado,
+                            razon_social: emp.razon_social,
+                            ruc: emp.ruc,
+                            regimen: emp.regimen,
+                            tasa_especial: emp.tasa_especial ?? tasaActual,
+                            v_netas_18: emp.v_netas_18 || 0,
+                            v_netas_esp: emp.v_netas_esp || 0,
+                            v_netas_nograv: emp.v_netas_nograv || 0,
+                            c_gravadas_18: emp.c_gravadas_18 || 0,
+                            c_gravadas_esp: emp.c_gravadas_esp || 0,
+                            c_nogravadas: emp.c_nogravadas || 0,
+                            det_anterior: emp.det_anterior || 0,
+                            det_actual: emp.det_actual || 0,
+                            det_saldo: emp.det_saldo || 0,
+                            det_compensacion: emp.det_compensacion || 0,
+                            det_saldoreal: emp.det_saldoreal || 0,
+                            per_anterior: emp.per_anterior || 0,
+                            per_actual: emp.per_actual || 0,
+                            per_saldo: emp.per_saldo || 0,
+                            per_compensacion: emp.per_compensacion || 0,
+                            per_saldoreal: emp.per_saldoreal || 0,
+                            ret_anterior: emp.ret_anterior || 0,
+                            ret_actual: emp.ret_actual || 0,
+                            ret_saldo: emp.ret_saldo || 0,
+                            ret_compensacion: emp.ret_compensacion || 0,
+                            ret_saldoreal: emp.ret_saldoreal || 0,
+                            credito_anterior: emp.credito_anterior || 0,
+                            renta_tasa: emp.renta_tasa || 0,
+                            saldo_renta_anual: emp.saldo_renta_anual || 0
+                        };
 
-                        for (let emp of this.empresas) {
-                            const payload = {
-                                periodo: this.mesSeleccionado,
-                                razon_social: emp.razon_social,
-                                ruc: emp.ruc,
-                                regimen: emp.regimen,
-                                tasa_especial: emp.tasa_especial ?? tasaActual,
-                                v_netas_18: emp.v_netas_18 || 0,
-                                v_netas_esp: emp.v_netas_esp || 0,
-                                v_netas_nograv: emp.v_netas_nograv || 0,
-                                c_gravadas_18: emp.c_gravadas_18 || 0,
-                                c_gravadas_esp: emp.c_gravadas_esp || 0,
-                                c_nogravadas: emp.c_nogravadas || 0,
-                                det_anterior: emp.det_anterior || 0,
-                                det_actual: emp.det_actual || 0,
-                                det_saldo: emp.det_saldo || 0,
-                                det_compensacion: emp.det_compensacion || 0,
-                                det_saldoreal: emp.det_saldoreal || 0,
-                                per_anterior: emp.per_anterior || 0,
-                                per_actual: emp.per_actual || 0,
-                                per_saldo: emp.per_saldo || 0,
-                                per_compensacion: emp.per_compensacion || 0,
-                                per_saldoreal: emp.per_saldoreal || 0,
-                                ret_anterior: emp.ret_anterior || 0,
-                                ret_actual: emp.ret_actual || 0,
-                                ret_saldo: emp.ret_saldo || 0,
-                                ret_compensacion: emp.ret_compensacion || 0,
-                                ret_saldoreal: emp.ret_saldoreal || 0,
-                                credito_anterior: emp.credito_anterior || 0,
-                                renta_tasa: emp.renta_tasa || 0,
-                                saldo_renta_anual: emp.saldo_renta_anual || 0
-                            };
-
-                            if (emp.esNueva || !emp.id) {
-                                const { data, error } = await db
-                                    .from('declaraciones_empresas')
-                                    .insert([payload])
-                                    .select()
-                                    .single();
-                                if (error) {
-                                    console.error('Error al insertar:', error.message);
-                                    errores++;
-                                } else if (data) {
-                                    emp.id = data.id;
-                                    emp.esNueva = false;
-                                }
-                            } else {
-                                const { error } = await db
-                                    .from('declaraciones_empresas')
-                                    .update(payload)
-                                    .eq('id', emp.id);
-                                if (error) {
-                                    console.error('Error al actualizar:', error.message);
-                                    errores++;
-                                }
+                        if (emp.esNueva || !emp.id) {
+                            // INSERT para empresas nuevas
+                            const { data, error } = await db
+                                .from('declaraciones_empresas')
+                                .insert([payload])
+                                .select()
+                                .single();
+                            if (error) {
+                                alert('❌ Error al crear empresa: ' + error.message);
+                            } else if (data) {
+                                emp.id = data.id;
+                                emp.esNueva = false;
+                                emp.mensajeEstado = '✓ Creada';
                             }
-                        }
-
-                        if (errores === 0) {
-                            alert('✅ ¡Todas las declaraciones de ' + this.mesSeleccionado + ' se guardaron en Supabase!');
                         } else {
-                            alert(`⚠️ Se completó el proceso con ${errores} error(es). Revisa la consola del navegador (F12) para ver el detalle.`);
+                            // UPDATE únicamente para esta empresa ya existente
+                            const { error } = await db
+                                .from('declaraciones_empresas')
+                                .update(payload)
+                                .eq('id', emp.id);
+                            if (error) {
+                                alert('❌ Error al actualizar: ' + error.message);
+                            } else {
+                                emp.mensajeEstado = '✓ Guardado';
+                            }
                         }
                     } catch (err) {
                         console.error(err);
                         alert('❌ Ocurrió un error al guardar en la nube.');
                     } finally {
-                        this.guardando = false;
+                        emp.guardando = false;
                     }
                 },
 
