@@ -75,9 +75,12 @@
     <header class="max-w-7xl mx-auto bg-white shadow-sm rounded-lg p-4 mb-6 flex flex-wrap justify-between items-center gap-3 print:hidden">
         <div>
             <h1 class="text-xl font-bold text-slate-800">📋 Cédula de Declaración Tributaria</h1>
-            <p class="text-xs text-slate-500">Conectado a Supabase · Navegación rápida con flechas del teclado.</p>
+            <p class="text-xs text-slate-500">Conectado a Supabase · <span x-text="empresas.length"></span> empresa(s) cargadas.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+            <!-- Buscador rápido -->
+            <input type="text" x-model="busqueda" placeholder="Buscar RUC o empresa..." class="border rounded px-3 py-1.5 text-sm bg-slate-50 w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
+
             <select x-model="mesSeleccionado" @change="cambiarPeriodo()" class="border rounded px-3 py-1.5 text-sm font-semibold bg-slate-50">
                 <template x-for="p in periodos" :key="p.periodo">
                     <option :value="p.periodo" x-text="p.periodo"></option>
@@ -93,8 +96,8 @@
                 <input type="text" x-model.number="impuestoMensualPeriodo" @input="aplicarTasaATodas()" class="w-14 text-center font-bold bg-white border border-amber-300 rounded px-1 py-0.5 text-amber-900">
             </div>
 
-            <button @click="guardarEnSupabase()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded text-sm font-medium shadow flex items-center gap-1.5" title="Guardar cambios en la nube">
-                ☁️ Guardar en Nube
+            <button @click="guardarEnSupabase()" :disabled="guardando" class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white px-4 py-1.5 rounded text-sm font-medium shadow flex items-center gap-1.5" title="Guardar cambios en la nube">
+                <span x-text="guardando ? '⏳ Guardando...' : '☁️ Guardar en Nube'"></span>
             </button>
             <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium shadow">
                 🖨️ Imprimir / PDF
@@ -117,6 +120,10 @@
 
         <div x-show="!cargando && empresas.length === 0" class="text-center py-12 text-slate-500 text-sm border-2 border-dashed border-slate-300 rounded-lg">
             No hay registros guardados para <strong x-text="mesSeleccionado"></strong>. Haz clic en <strong>+ Agregar otra empresa a la cédula</strong> para empezar.
+        </div>
+
+        <div x-show="!cargando && empresas.length > 0 && empresasAgrupadas.length === 0" class="text-center py-8 text-slate-500 text-sm">
+            No se encontraron empresas que coincidan con "<strong x-text="busqueda"></strong>".
         </div>
 
         <!-- Lista de Empresas / Cédulas -->
@@ -302,6 +309,8 @@
                 passwordInput: '',
                 loginError: '',
                 cargando: false,
+                guardando: false,
+                busqueda: '',
                 periodos: [],
                 mesSeleccionado: '',
                 impuestoMensualPeriodo: 0.105,
@@ -414,7 +423,7 @@
                 },
 
                 login() {
-                    const passwordCorrecta = '  ';
+                    const passwordCorrecta = 'Contable2026*';
                     if (this.passwordInput === passwordCorrecta) {
                         this.autenticado = true;
                         localStorage.setItem('contable_auth', 'true');
@@ -533,17 +542,23 @@
                         alert('Supabase no está conectado correctamente.');
                         return;
                     }
+                    this.guardando = true;
+                    let errores = 0;
                     try {
                         const tasaActual = parseFloat(this.impuestoMensualPeriodo) || 0.105;
-                        await db
+                        const { error: errPeriodo } = await db
                             .from('configuracion_periodos')
                             .upsert(
                                 { periodo: this.mesSeleccionado, impuesto_mensual: tasaActual },
                                 { onConflict: 'periodo' }
                             );
-
-                        const idxPeriodo = this.periodos.findIndex(p => p.periodo === this.mesSeleccionado);
-                        if (idxPeriodo !== -1) this.periodos[idxPeriodo].impuesto_mensual = tasaActual;
+                        if (errPeriodo) {
+                            console.error('Error al guardar periodo:', errPeriodo.message);
+                            errores++;
+                        } else {
+                            const idxPeriodo = this.periodos.findIndex(p => p.periodo === this.mesSeleccionado);
+                            if (idxPeriodo !== -1) this.periodos[idxPeriodo].impuesto_mensual = tasaActual;
+                        }
 
                         for (let emp of this.empresas) {
                             const payload = {
@@ -586,6 +601,7 @@
                                     .single();
                                 if (error) {
                                     console.error('Error al insertar:', error.message);
+                                    errores++;
                                 } else if (data) {
                                     emp.id = data.id;
                                     emp.esNueva = false;
@@ -595,22 +611,38 @@
                                     .from('declaraciones_empresas')
                                     .update(payload)
                                     .eq('id', emp.id);
-                                if (error) console.error('Error al actualizar:', error.message);
+                                if (error) {
+                                    console.error('Error al actualizar:', error.message);
+                                    errores++;
+                                }
                             }
                         }
-                        alert('✅ ¡Todas las declaraciones de ' + this.mesSeleccionado + ' se guardaron en Supabase!');
+
+                        if (errores === 0) {
+                            alert('✅ ¡Todas las declaraciones de ' + this.mesSeleccionado + ' se guardaron en Supabase!');
+                        } else {
+                            alert(`⚠️ Se completó el proceso con ${errores} error(es). Revisa la consola del navegador (F12) para ver el detalle.`);
+                        }
                     } catch (err) {
                         console.error(err);
                         alert('❌ Ocurrió un error al guardar en la nube.');
+                    } finally {
+                        this.guardando = false;
                     }
                 },
 
                 get empresasAgrupadas() {
                     const ordenDigitos = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+                    const filtro = (this.busqueda || '').trim().toLowerCase();
                     let grupos = {};
                     ordenDigitos.forEach(d => grupos[d] = []);
 
                     this.empresas.forEach(empresa => {
+                        if (filtro) {
+                            const coincideNombre = (empresa.razon_social || '').toLowerCase().includes(filtro);
+                            const coincideRuc = (empresa.ruc || '').toLowerCase().includes(filtro);
+                            if (!coincideNombre && !coincideRuc) return;
+                        }
                         let rucStr = (empresa.ruc || '').trim();
                         let ultimoDigito = rucStr.length > 0 ? rucStr.charAt(rucStr.length - 1) : '0';
                         if (!grupos[ultimoDigito]) grupos[ultimoDigito] = [];
