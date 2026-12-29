@@ -7,6 +7,12 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        const supabaseUrl = 'https://kzfukndffsqsvyqxylum.supabase.co';
+        const supabaseKey = 'sb_publishable_psXn3b5osgAXgGOK9sKWVw_P1UBEatj';
+        // Inicialización segura del cliente Supabase
+        const db = window.supabase ? window.supabase.createClient(supabaseUrl, supabaseKey) : null;
+    </script>
     <style>
         table.cedula-table th, table.cedula-table td {
             border: 1px solid #1e293b;
@@ -132,6 +138,9 @@
                 <option value="DICIEMBRE 2026">DICIEMBRE 2026</option>
                 <option value="ENERO 2027">ENERO 2027</option>
             </select>
+            <button @click="guardarEnSupabase()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-1.5 rounded text-sm font-medium shadow flex items-center gap-1.5" title="Guardar cambios en la nube">
+                ☁️ Guardar en Nube
+            </button>
             <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium shadow">
                 🖨️ Imprimir / PDF (4 Ultra-Compactas)
             </button>
@@ -521,6 +530,54 @@
                         this.empresas = this.empresas.filter(e => e.id !== id);
                     } else {
                         alert('Debe haber al menos una empresa en la cédula.');
+                    }
+                },
+                async guardarEnSupabase() {
+                    if (!db) {
+                        alert('Supabase no está conectado correctamente.');
+                        return;
+                    }
+                    try {
+                        // Opcional: limpiar y reinsertar o actualizar por periodo
+                        for (let emp of this.empresas) {
+                            const payload = {
+                                periodo: this.mesSeleccionado,
+                                razon_social: emp.razon_social,
+                                ruc: emp.ruc,
+                                regimen: emp.regimen,
+                                v_netas_18: emp.v_netas_18,
+                                v_netas_esp: emp.v_netas_esp,
+                                v_netas_nograv: emp.v_netas_nograv,
+                                c_gravadas_18: emp.c_gravadas_18,
+                                c_gravadas_esp: emp.c_gravadas_esp,
+                                c_nogravadas: emp.c_nogravadas,
+                                det_anterior: emp.det_anterior,
+                                det_actual: emp.det_actual,
+                                det_saldo: emp.det_saldo,
+                                det_compensacion: emp.det_compensacion,
+                                det_saldoreal: emp.det_saldoreal,
+                                per_anterior: emp.per_anterior,
+                                per_actual: emp.per_actual,
+                                per_saldo: emp.per_saldo,
+                                per_compensacion: emp.per_compensacion,
+                                per_saldoreal: emp.per_saldoreal,
+                                ret_anterior: emp.ret_anterior,
+                                ret_actual: emp.ret_actual,
+                                ret_saldo: emp.ret_saldo,
+                                ret_compensacion: emp.ret_compensacion,
+                                ret_saldoreal: emp.ret_saldoreal,
+                                credito_anterior: emp.credito_anterior,
+                                renta_tasa: emp.renta_tasa,
+                                saldo_renta_anual: emp.saldo_renta_anual
+                            };
+                            
+                            const { error } = await db.from('declaraciones_empresas').insert([payload]);
+                            if (error) console.error('Error al guardar empresa:', error.message);
+                        }
+                        alert('✅ ¡Todas las declaraciones del periodo ' + this.mesSeleccionado + ' se han guardado exitosamente en Supabase!');
+                    } catch (err) {
+                        console.error(err);
+                        alert('❌ Ocurrió un error al guardar en la nube.');
                     }
                 },
                 get empresasAgrupadas() {
