@@ -30,21 +30,6 @@
         }
         .tabla-igv { table-layout: fixed; }
         .tabla-renta { table-layout: fixed; }
-        #empresas-container:disabled input:disabled,
-        #empresas-container:disabled select:disabled {
-            opacity: 1 !important;
-            color: #1e293b !important;
-            -webkit-text-fill-color: #1e293b !important;
-            cursor: default;
-        }
-        #empresas-container:disabled input.text-red-700 {
-            color: #b91c1c !important;
-            -webkit-text-fill-color: #b91c1c !important;
-        }
-        #empresas-container:disabled input.text-amber-900 {
-            color: #78350f !important;
-            -webkit-text-fill-color: #78350f !important;
-        }
         .mes-historico {
             -webkit-print-color-adjust: exact;
             print-color-adjust: exact;
@@ -101,51 +86,56 @@
     </div>
 
     <!-- Barra Superior de Control -->
-    <header class="max-w-7xl mx-auto bg-white shadow-sm rounded-lg p-4 mb-6 flex flex-wrap justify-between items-center gap-3 print:hidden">
-        <div>
-            <h1 class="text-xl font-bold text-slate-800">📋 Cédula de Declaración Tributaria</h1>
-            <p class="text-xs text-slate-500">
-                Conectado a Supabase ·
-                <span x-show="!modoHistorico"><span x-text="empresas.length"></span> empresa(s) cargadas.</span>
-                <span x-show="modoHistorico"><span x-text="historicoEmpresas.length"></span> declaración(es) en histórico.</span>
-            </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-            <!-- Buscador rápido -->
-            <input type="text" x-model="busqueda" :placeholder="modoHistorico ? 'Buscar empresa o RUC en histórico...' : 'Buscar RUC o empresa...'" class="border rounded px-3 py-1.5 text-sm bg-slate-50 w-56 focus:outline-none focus:ring-2 focus:ring-blue-500">
-
-            <select x-show="!modoHistorico" x-model="mesSeleccionado" @change="cambiarPeriodo()" class="border rounded px-3 py-1.5 text-sm font-semibold bg-slate-50">
-                <template x-for="p in periodos" :key="p.periodo">
-                    <option :value="p.periodo" x-text="p.periodo"></option>
-                </template>
-            </select>
-
-            <button x-show="!modoHistorico" @click="crearNuevoPeriodo()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm" title="Crear un nuevo mes heredando la tasa anterior">
-                + Nuevo Mes
-            </button>
-
-            <button x-show="!modoHistorico" @click="recuperarEmpresasMesPasado()" :disabled="recuperandoEmpresas" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm disabled:opacity-60" title="Inserta en este mes las empresas del mes anterior con montos en 0">
-                <span x-text="recuperandoEmpresas ? '⏳ Recuperando...' : '🔄 Recuperar empresas del mes pasado'"></span>
-            </button>
-
-            <div x-show="!modoHistorico" class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 text-xs" title="Aplica a compras y ventas especiales de este mes">
-                <span class="font-semibold text-amber-800">Tasa Esp. Mes:</span>
-                <input type="text" x-model.number="impuestoMensualPeriodo" @input="aplicarTasaATodas()" class="w-14 text-center font-bold bg-white border border-amber-300 rounded px-1 py-0.5 text-amber-900">
-                <button @click="guardarTasaPeriodo()" :disabled="guardandoTasa" class="bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white px-2 py-0.5 rounded font-semibold transition" title="Guardar la tasa especial de este mes en Supabase">
-                    <span x-text="guardandoTasa ? '...' : 'Guardar'"></span>
+    <header class="max-w-7xl mx-auto bg-white shadow-sm rounded-lg p-4 mb-6 space-y-3 print:hidden">
+        <div class="flex flex-wrap justify-between items-center gap-3">
+            <div>
+                <h1 class="text-xl font-bold text-slate-800">📋 Cédula de Declaración Tributaria</h1>
+                <p class="text-xs text-slate-500">
+                    Conectado a Supabase ·
+                    <span x-show="!modoHistorico"><span x-text="empresas.length"></span> empresa(s) cargadas.</span>
+                    <span x-show="modoHistorico"><span x-text="historicoEmpresas.length"></span> declaración(es) en histórico.</span>
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button @click="alternarHistorico()" :disabled="cargandoHistorico" class="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3 py-1.5 rounded text-xs font-semibold shadow-sm disabled:opacity-60" :title="modoHistorico ? 'Volver a la vista por mes' : 'Ver todas las declaraciones por empresa y mes'">
+                    <span x-text="cargandoHistorico ? '⏳ Cargando...' : (modoHistorico ? '📅 Volver por Mes' : '📜 Ver Histórico')"></span>
+                </button>
+                <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium shadow">
+                    🖨️ Imprimir / PDF
+                </button>
+                <button @click="cerrarSesion()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1.5 rounded text-sm font-medium shadow-sm" title="Cerrar sesión">
+                    🔒 Salir
                 </button>
             </div>
+        </div>
 
-            <button @click="alternarHistorico()" :disabled="cargandoHistorico" class="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3 py-1.5 rounded text-xs font-semibold shadow-sm disabled:opacity-60" :title="modoHistorico ? 'Volver a la vista por mes' : 'Ver todas las declaraciones por empresa y mes'">
-                <span x-text="cargandoHistorico ? '⏳ Cargando...' : (modoHistorico ? '📅 Volver por Mes' : '📜 Ver Histórico')"></span>
-            </button>
+        <div class="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+            <!-- Buscador rápido -->
+            <input type="text" x-model="busqueda" :placeholder="modoHistorico ? 'Buscar empresa o RUC en histórico...' : 'Buscar RUC o empresa...'" class="border rounded px-3 py-1.5 text-sm bg-slate-50 w-64 focus:outline-none focus:ring-2 focus:ring-blue-500">
 
-            <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium shadow">
-                🖨️ Imprimir / PDF
-            </button>
-            <button @click="cerrarSesion()" class="bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-1.5 rounded text-sm font-medium shadow-sm" title="Cerrar sesión">
-                🔒 Salir
-            </button>
+            <div x-show="!modoHistorico" class="flex flex-wrap items-center gap-2">
+                <select x-model="mesSeleccionado" @change="cambiarPeriodo()" class="border rounded px-3 py-1.5 text-sm font-semibold bg-slate-50">
+                    <template x-for="p in periodos" :key="p.periodo">
+                        <option :value="p.periodo" x-text="p.periodo"></option>
+                    </template>
+                </select>
+
+                <button @click="crearNuevoPeriodo()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm" title="Crear un nuevo mes heredando la tasa anterior">
+                    + Nuevo Mes
+                </button>
+
+                <button @click="recuperarEmpresasMesPasado()" :disabled="recuperandoEmpresas" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm disabled:opacity-60" title="Inserta en este mes las empresas del mes anterior con montos en 0">
+                    <span x-text="recuperandoEmpresas ? '⏳ Recuperando...' : '🔄 Recuperar empresas del mes pasado'"></span>
+                </button>
+
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 text-xs" title="Aplica a compras y ventas especiales de este mes">
+                    <span class="font-semibold text-amber-800">Tasa Esp. Mes:</span>
+                    <input type="text" x-model.number="impuestoMensualPeriodo" @input="aplicarTasaATodas()" class="w-14 text-center font-bold bg-white border border-amber-300 rounded px-1 py-0.5 text-amber-900">
+                    <button @click="guardarTasaPeriodo()" :disabled="guardandoTasa" class="bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white px-2 py-0.5 rounded font-semibold transition" title="Guardar la tasa especial de este mes en Supabase">
+                        <span x-text="guardandoTasa ? '...' : 'Guardar'"></span>
+                    </button>
+                </div>
+            </div>
         </div>
     </header>
 
@@ -176,7 +166,7 @@
         </div>
 
         <!-- Lista de Empresas / Cédulas -->
-        <fieldset id="empresas-container" class="space-y-6 border-0 p-0 m-0 min-w-0" :disabled="modoHistorico" x-show="!cargando && !cargandoHistorico">
+        <div id="empresas-container" class="space-y-6" x-show="!cargando && !cargandoHistorico">
             <template x-for="grupo in gruposMostrados" :key="grupo.key">
                 <div class="space-y-3">
                     <!-- Separador Rojo de RUC / Empresa -->
@@ -215,7 +205,6 @@
 
                                         <!-- Botón individual de guardado (INSERT o UPDATE) -->
                                         <button
-                                            x-show="!modoHistorico"
                                             @click="guardarEmpresa(empresa)"
                                             :disabled="empresa.guardando"
                                             class="print:hidden bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[10px] font-semibold px-2.5 py-1 rounded shadow-sm transition flex items-center gap-1"
@@ -226,7 +215,7 @@
                                         <!-- Etiqueta de confirmación rápida -->
                                         <span x-show="empresa.mensajeEstado" class="print:hidden text-[10px] font-bold text-emerald-700" x-text="empresa.mensajeEstado"></span>
 
-                                        <button x-show="!modoHistorico" @click="eliminarEmpresa(empresa)" class="text-slate-300 hover:text-red-600 font-bold text-xs px-1 py-0.5 rounded print:hidden" title="Eliminar empresa">×</button>
+                                        <button @click="eliminarEmpresa(empresa)" class="text-slate-300 hover:text-red-600 font-bold text-xs px-1 py-0.5 rounded print:hidden" title="Eliminar empresa">×</button>
                                     </div>
                                 </div>
 
@@ -372,7 +361,7 @@
                     </div>
                 </div>
             </template>
-        </fieldset>
+        </div>
 
         <div x-show="!modoHistorico" class="mt-6 text-center print:hidden">
             <button @click="agregarEmpresa()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-lg text-sm shadow">
@@ -479,6 +468,7 @@
                 async alternarHistorico() {
                     if (this.modoHistorico) {
                         this.modoHistorico = false;
+                        await this.cargarEmpresasPeriodo();
                         return;
                     }
                     await this.cargarHistorico();
@@ -508,8 +498,13 @@
                         this.historicoEmpresas = (data || []).map(row => {
                             const cfg = this.periodos.find(p => p.periodo === row.periodo);
                             const tasaFallback = parseFloat(cfg?.impuesto_mensual) || this.impuestoMensualPeriodo || 0.105;
+                            const rucKey = (row.ruc || '').trim();
+                            const grupoKey = rucKey
+                                ? 'ruc_' + rucKey
+                                : 'nombre_' + (row.razon_social || '').trim().toUpperCase();
                             const emp = {
                                 ...row,
+                                _grupoKey: grupoKey,
                                 esNueva: false,
                                 guardando: false,
                                 mensajeEstado: '',
@@ -796,7 +791,8 @@
                 },
 
                 async eliminarEmpresa(emp) {
-                    if (!confirm(`¿Eliminar "${emp.razon_social}"?`)) return;
+                    const detallePeriodo = emp.periodo ? ` (${emp.periodo})` : '';
+                    if (!confirm(`¿Eliminar "${emp.razon_social}"${detallePeriodo}?`)) return;
                     if (!emp.esNueva && emp.id && db) {
                         const { error } = await db.from('declaraciones_empresas').delete().eq('id', emp.id);
                         if (error) {
@@ -805,6 +801,7 @@
                         }
                     }
                     this.empresas = this.empresas.filter(e => e !== emp);
+                    this.historicoEmpresas = this.historicoEmpresas.filter(e => e !== emp);
                 },
 
                 async guardarEmpresa(emp) {
@@ -817,7 +814,7 @@
                     try {
                         const tasaActual = parseFloat(this.impuestoMensualPeriodo) || 0.105;
                         const payload = {
-                            periodo: this.mesSeleccionado,
+                            periodo: emp.periodo || this.mesSeleccionado,
                             razon_social: emp.razon_social,
                             ruc: emp.ruc,
                             regimen: emp.regimen,
@@ -897,9 +894,9 @@
                                 if (!coincideNombre && !coincideRuc) return;
                             }
                             const rucKey = (empresa.ruc || '').trim();
-                            const key = rucKey
+                            const key = empresa._grupoKey || (rucKey
                                 ? 'ruc_' + rucKey
-                                : 'nombre_' + (empresa.razon_social || '').trim().toUpperCase();
+                                : 'nombre_' + (empresa.razon_social || '').trim().toUpperCase());
                             if (!mapa.has(key)) {
                                 mapa.set(key, {
                                     key: 'hist_' + key,
