@@ -30,6 +30,25 @@
         }
         .tabla-igv { table-layout: fixed; }
         .tabla-renta { table-layout: fixed; }
+        #empresas-container:disabled input:disabled,
+        #empresas-container:disabled select:disabled {
+            opacity: 1 !important;
+            color: #1e293b !important;
+            -webkit-text-fill-color: #1e293b !important;
+            cursor: default;
+        }
+        #empresas-container:disabled input.text-red-700 {
+            color: #b91c1c !important;
+            -webkit-text-fill-color: #b91c1c !important;
+        }
+        #empresas-container:disabled input.text-amber-900 {
+            color: #78350f !important;
+            -webkit-text-fill-color: #78350f !important;
+        }
+        .mes-historico {
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
         table.cedula-table input[type="text"]:focus {
             background: #eff6ff;
             box-shadow: inset 0 0 0 2px #3b82f6;
@@ -85,33 +104,41 @@
     <header class="max-w-7xl mx-auto bg-white shadow-sm rounded-lg p-4 mb-6 flex flex-wrap justify-between items-center gap-3 print:hidden">
         <div>
             <h1 class="text-xl font-bold text-slate-800">📋 Cédula de Declaración Tributaria</h1>
-            <p class="text-xs text-slate-500">Conectado a Supabase · <span x-text="empresas.length"></span> empresa(s) cargadas.</p>
+            <p class="text-xs text-slate-500">
+                Conectado a Supabase ·
+                <span x-show="!modoHistorico"><span x-text="empresas.length"></span> empresa(s) cargadas.</span>
+                <span x-show="modoHistorico"><span x-text="historicoEmpresas.length"></span> declaración(es) en histórico.</span>
+            </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
             <!-- Buscador rápido -->
-            <input type="text" x-model="busqueda" placeholder="Buscar RUC o empresa..." class="border rounded px-3 py-1.5 text-sm bg-slate-50 w-48 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <input type="text" x-model="busqueda" :placeholder="modoHistorico ? 'Buscar empresa o RUC en histórico...' : 'Buscar RUC o empresa...'" class="border rounded px-3 py-1.5 text-sm bg-slate-50 w-56 focus:outline-none focus:ring-2 focus:ring-blue-500">
 
-            <select x-model="mesSeleccionado" @change="cambiarPeriodo()" class="border rounded px-3 py-1.5 text-sm font-semibold bg-slate-50">
+            <select x-show="!modoHistorico" x-model="mesSeleccionado" @change="cambiarPeriodo()" class="border rounded px-3 py-1.5 text-sm font-semibold bg-slate-50">
                 <template x-for="p in periodos" :key="p.periodo">
                     <option :value="p.periodo" x-text="p.periodo"></option>
                 </template>
             </select>
 
-            <button @click="crearNuevoPeriodo()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm" title="Crear un nuevo mes heredando la tasa anterior">
+            <button x-show="!modoHistorico" @click="crearNuevoPeriodo()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm" title="Crear un nuevo mes heredando la tasa anterior">
                 + Nuevo Mes
             </button>
 
-            <button @click="recuperarEmpresasMesPasado()" :disabled="recuperandoEmpresas" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm disabled:opacity-60" title="Inserta en este mes las empresas del mes anterior con montos en 0">
+            <button x-show="!modoHistorico" @click="recuperarEmpresasMesPasado()" :disabled="recuperandoEmpresas" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-2.5 py-1.5 rounded text-xs font-semibold shadow-sm disabled:opacity-60" title="Inserta en este mes las empresas del mes anterior con montos en 0">
                 <span x-text="recuperandoEmpresas ? '⏳ Recuperando...' : '🔄 Recuperar empresas del mes pasado'"></span>
             </button>
 
-            <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 text-xs" title="Aplica a compras y ventas especiales de este mes">
+            <div x-show="!modoHistorico" class="flex items-center gap-1.5 bg-amber-50 border border-amber-300 rounded px-2.5 py-1 text-xs" title="Aplica a compras y ventas especiales de este mes">
                 <span class="font-semibold text-amber-800">Tasa Esp. Mes:</span>
                 <input type="text" x-model.number="impuestoMensualPeriodo" @input="aplicarTasaATodas()" class="w-14 text-center font-bold bg-white border border-amber-300 rounded px-1 py-0.5 text-amber-900">
                 <button @click="guardarTasaPeriodo()" :disabled="guardandoTasa" class="bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white px-2 py-0.5 rounded font-semibold transition" title="Guardar la tasa especial de este mes en Supabase">
                     <span x-text="guardandoTasa ? '...' : 'Guardar'"></span>
                 </button>
             </div>
+
+            <button @click="alternarHistorico()" :disabled="cargandoHistorico" class="bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-3 py-1.5 rounded text-xs font-semibold shadow-sm disabled:opacity-60" :title="modoHistorico ? 'Volver a la vista por mes' : 'Ver todas las declaraciones por empresa y mes'">
+                <span x-text="cargandoHistorico ? '⏳ Cargando...' : (modoHistorico ? '📅 Volver por Mes' : '📜 Ver Histórico')"></span>
+            </button>
 
             <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-1.5 rounded text-sm font-medium shadow">
                 🖨️ Imprimir / PDF
@@ -125,39 +152,53 @@
     <!-- Contenedor Principal de la Cédula -->
     <main class="max-w-7xl mx-auto bg-white shadow-lg rounded-xl p-8 border border-slate-300">
         
-        <div class="periodo-titulo text-right font-bold text-lg mb-4 uppercase tracking-wider text-slate-700" x-text="mesSeleccionado"></div>
+        <div class="periodo-titulo text-right font-bold text-lg mb-4 uppercase tracking-wider text-slate-700" x-text="modoHistorico ? 'HISTÓRICO DE DECLARACIONES' : mesSeleccionado"></div>
 
         <!-- Estado de carga o vacío -->
-        <div x-show="cargando" class="text-center py-12 text-slate-500 text-sm">
-            Cargando declaraciones desde Supabase...
+        <div x-show="cargando || cargandoHistorico" class="text-center py-12 text-slate-500 text-sm">
+            <span x-text="cargandoHistorico ? 'Cargando histórico desde Supabase...' : 'Cargando declaraciones desde Supabase...'"></span>
         </div>
 
-        <div x-show="!cargando && empresas.length === 0" class="text-center py-12 text-slate-500 text-sm border-2 border-dashed border-slate-300 rounded-lg space-y-3">
-            <p>No hay registros guardados para <strong x-text="mesSeleccionado"></strong>.</p>
-            <p class="text-xs">Puedes traer tu padrón haciendo clic en <strong>🔄 Recuperar empresas del mes pasado</strong> o empezar con <strong>+ Agregar otra empresa a la cédula</strong>.</p>
+        <div x-show="!cargando && !cargandoHistorico && totalRegistrosBase === 0" class="text-center py-12 text-slate-500 text-sm border-2 border-dashed border-slate-300 rounded-lg space-y-3">
+            <template x-if="!modoHistorico">
+                <div class="space-y-3">
+                    <p>No hay registros guardados para <strong x-text="mesSeleccionado"></strong>.</p>
+                    <p class="text-xs">Puedes traer tu padrón haciendo clic en <strong>🔄 Recuperar empresas del mes pasado</strong> o empezar con <strong>+ Agregar otra empresa a la cédula</strong>.</p>
+                </div>
+            </template>
+            <template x-if="modoHistorico">
+                <p>No hay declaraciones históricas guardadas todavía.</p>
+            </template>
         </div>
 
-        <div x-show="!cargando && empresas.length > 0 && empresasAgrupadas.length === 0" class="text-center py-8 text-slate-500 text-sm">
+        <div x-show="!cargando && !cargandoHistorico && totalRegistrosBase > 0 && gruposMostrados.length === 0" class="text-center py-8 text-slate-500 text-sm">
             No se encontraron empresas que coincidan con "<strong x-text="busqueda"></strong>".
         </div>
 
         <!-- Lista de Empresas / Cédulas -->
-        <div id="empresas-container" class="space-y-6" x-show="!cargando">
-            <template x-for="grupo in empresasAgrupadas" :key="grupo.digito">
+        <fieldset id="empresas-container" class="space-y-6 border-0 p-0 m-0 min-w-0" :disabled="modoHistorico" x-show="!cargando && !cargandoHistorico">
+            <template x-for="grupo in gruposMostrados" :key="grupo.key">
                 <div class="space-y-3">
-                    <!-- Separador Rojo de RUC -->
+                    <!-- Separador Rojo de RUC / Empresa -->
                     <div class="ruc-separator bg-red-100 border border-red-300 text-red-800 px-3 py-1 rounded-md text-xs font-bold flex items-center justify-between shadow-sm">
-                        <span>🛑 CRONOGRAMA SUNAT - RUCs terminados en <span class="text-red-900 text-sm font-extrabold" x-text="grupo.digito"></span></span>
-                        <span class="text-[10px] font-normal" x-text="grupo.empresas.length + ' empresa(s)'"></span>
+                        <span x-show="!grupo.esHistorico">🛑 CRONOGRAMA SUNAT - RUCs terminados en <span class="text-red-900 text-sm font-extrabold" x-text="grupo.digito"></span></span>
+                        <span x-show="grupo.esHistorico" x-text="'📁 ' + grupo.titulo"></span>
+                        <span class="text-[10px] font-normal" x-text="grupo.empresas.length + (grupo.esHistorico ? ' mes(es)' : ' empresa(s)')"></span>
                     </div>
 
                     <!-- Tarjetas de Empresas del Grupo -->
                     <div class="space-y-4">
                         <template x-for="(empresa, index) in grupo.empresas" :key="empresa.tempId || empresa.id">
                             <div class="empresa-card border-2 border-slate-800 rounded-lg p-4 bg-white space-y-3">
+                                <template x-if="modoHistorico">
+                                    <div class="mes-historico flex items-center justify-between bg-slate-800 text-white px-2 py-1 rounded text-xs font-bold">
+                                        <span x-text="'📅 ' + empresa.periodo"></span>
+                                        <span class="text-[10px] font-normal" x-text="'RUC ' + (empresa.ruc || '—')"></span>
+                                    </div>
+                                </template>
                                 <div class="flex flex-wrap justify-between items-center gap-2 border-b-2 border-slate-800 pb-1 bg-slate-50 px-2 py-0.5">
                                     <div class="flex items-center gap-3">
-                                        <span class="font-bold text-xs text-slate-800" x-text="(index + 1) + '.'"></span>
+                                        <span x-show="!modoHistorico" class="font-bold text-xs text-slate-800" x-text="(index + 1) + '.'"></span>
                                         <input type="text" x-model="empresa.razon_social" @input="empresa.mensajeEstado = ''" class="font-bold text-xs bg-transparent border-b border-dashed border-slate-400 w-72 text-left px-1" placeholder="RAZON SOCIAL">
                                         <input type="text" x-model="empresa.ruc" @input="empresa.mensajeEstado = ''" class="text-[10px] font-mono bg-transparent border-b border-dashed border-slate-400 w-24 text-left px-1" placeholder="RUC" maxlength="11">
                                     </div>
@@ -174,6 +215,7 @@
 
                                         <!-- Botón individual de guardado (INSERT o UPDATE) -->
                                         <button
+                                            x-show="!modoHistorico"
                                             @click="guardarEmpresa(empresa)"
                                             :disabled="empresa.guardando"
                                             class="print:hidden bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white text-[10px] font-semibold px-2.5 py-1 rounded shadow-sm transition flex items-center gap-1"
@@ -184,7 +226,7 @@
                                         <!-- Etiqueta de confirmación rápida -->
                                         <span x-show="empresa.mensajeEstado" class="print:hidden text-[10px] font-bold text-emerald-700" x-text="empresa.mensajeEstado"></span>
 
-                                        <button @click="eliminarEmpresa(empresa)" class="text-slate-300 hover:text-red-600 font-bold text-xs px-1 py-0.5 rounded print:hidden" title="Eliminar empresa">×</button>
+                                        <button x-show="!modoHistorico" @click="eliminarEmpresa(empresa)" class="text-slate-300 hover:text-red-600 font-bold text-xs px-1 py-0.5 rounded print:hidden" title="Eliminar empresa">×</button>
                                     </div>
                                 </div>
 
@@ -330,9 +372,9 @@
                     </div>
                 </div>
             </template>
-        </div>
+        </fieldset>
 
-        <div class="mt-6 text-center print:hidden">
+        <div x-show="!modoHistorico" class="mt-6 text-center print:hidden">
             <button @click="agregarEmpresa()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-2 rounded-lg text-sm shadow">
                 + Agregar otra empresa a la cédula
             </button>
@@ -363,6 +405,9 @@
                 mesSeleccionado: '',
                 impuestoMensualPeriodo: 0.105,
                 empresas: [],
+                modoHistorico: false,
+                cargandoHistorico: false,
+                historicoEmpresas: [],
 
                 async init() {
                     await this.cargarPeriodos();
@@ -429,6 +474,64 @@
                         });
                     }
                     this.cargando = false;
+                },
+
+                async alternarHistorico() {
+                    if (this.modoHistorico) {
+                        this.modoHistorico = false;
+                        return;
+                    }
+                    await this.cargarHistorico();
+                },
+
+                async cargarHistorico() {
+                    if (!db) {
+                        alert('Supabase no está conectado correctamente.');
+                        return;
+                    }
+                    this.modoHistorico = true;
+                    this.cargandoHistorico = true;
+                    this.busqueda = '';
+                    try {
+                        const { data, error } = await db
+                            .from('declaraciones_empresas')
+                            .select('*')
+                            .order('id', { ascending: true });
+
+                        if (error) {
+                            console.error('Error al cargar histórico:', error.message);
+                            alert('❌ Error al cargar el histórico: ' + error.message);
+                            this.modoHistorico = false;
+                            return;
+                        }
+
+                        this.historicoEmpresas = (data || []).map(row => {
+                            const cfg = this.periodos.find(p => p.periodo === row.periodo);
+                            const tasaFallback = parseFloat(cfg?.impuesto_mensual) || this.impuestoMensualPeriodo || 0.105;
+                            const emp = {
+                                ...row,
+                                esNueva: false,
+                                guardando: false,
+                                mensajeEstado: '',
+                                tasa_especial: row.tasa_especial !== null && row.tasa_especial !== undefined
+                                    ? parseFloat(row.tasa_especial)
+                                    : tasaFallback,
+                                cred_deb_fiscal: 0,
+                                total_cred_deb: 0,
+                                renta_bruta: 0,
+                                renta_a_pagar: 0,
+                                total_igv_renta: 0
+                            };
+                            this.calcular(emp);
+                            return emp;
+                        });
+                    } catch (err) {
+                        console.error(err);
+                        alert('❌ Ocurrió un error inesperado al cargar el histórico.');
+                        this.modoHistorico = false;
+                    } finally {
+                        this.cargandoHistorico = false;
+                    }
                 },
 
                 aplicarTasaATodas() {
@@ -778,9 +881,62 @@
                     }
                 },
 
-                get empresasAgrupadas() {
-                    const ordenDigitos = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+                get totalRegistrosBase() {
+                    return this.modoHistorico ? this.historicoEmpresas.length : this.empresas.length;
+                },
+
+                get gruposMostrados() {
                     const filtro = (this.busqueda || '').trim().toLowerCase();
+
+                    if (this.modoHistorico) {
+                        const mapa = new Map();
+                        this.historicoEmpresas.forEach(empresa => {
+                            if (filtro) {
+                                const coincideNombre = (empresa.razon_social || '').toLowerCase().includes(filtro);
+                                const coincideRuc = (empresa.ruc || '').toLowerCase().includes(filtro);
+                                if (!coincideNombre && !coincideRuc) return;
+                            }
+                            const rucKey = (empresa.ruc || '').trim();
+                            const key = rucKey
+                                ? 'ruc_' + rucKey
+                                : 'nombre_' + (empresa.razon_social || '').trim().toUpperCase();
+                            if (!mapa.has(key)) {
+                                mapa.set(key, {
+                                    key: 'hist_' + key,
+                                    esHistorico: true,
+                                    ruc: rucKey,
+                                    razon_social: empresa.razon_social || '',
+                                    titulo: '',
+                                    empresas: []
+                                });
+                            }
+                            mapa.get(key).empresas.push(empresa);
+                        });
+
+                        const ordenPeriodos = this.periodos.map(p => p.periodo);
+                        const posicion = p => ordenPeriodos.indexOf(p);
+                        const grupos = Array.from(mapa.values());
+
+                        grupos.forEach(g => {
+                            g.empresas.sort((a, b) => {
+                                const ia = posicion(a.periodo);
+                                const ib = posicion(b.periodo);
+                                if (ia !== -1 && ib !== -1 && ia !== ib) return ib - ia;
+                                if (ia !== -1 && ib === -1) return -1;
+                                if (ia === -1 && ib !== -1) return 1;
+                                return (b.periodo || '').localeCompare(a.periodo || '') || ((b.id || 0) - (a.id || 0));
+                            });
+                            const ultima = g.empresas[0] || {};
+                            g.razon_social = ultima.razon_social || g.razon_social || 'SIN RAZÓN SOCIAL';
+                            g.ruc = ultima.ruc || g.ruc;
+                            g.titulo = `${g.razon_social} · RUC ${g.ruc || '—'}`;
+                        });
+
+                        grupos.sort((a, b) => (a.razon_social || '').localeCompare(b.razon_social || ''));
+                        return grupos;
+                    }
+
+                    const ordenDigitos = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
                     let grupos = {};
                     ordenDigitos.forEach(d => grupos[d] = []);
 
@@ -798,7 +954,7 @@
 
                     return ordenDigitos
                         .filter(d => grupos[d].length > 0)
-                        .map(d => ({ digito: d, empresas: grupos[d] }));
+                        .map(d => ({ key: 'digito_' + d, esHistorico: false, digito: d, empresas: grupos[d] }));
                 }
             };
         }
