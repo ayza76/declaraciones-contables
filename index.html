@@ -15,8 +15,8 @@
     <style>
         table.cedula-table th, table.cedula-table td {
             border: 1px solid #1e293b;
-            padding: 4px 6px;
-            font-size: 11px;
+            padding: 3px 4px;
+            font-size: 12px;
             text-align: center;
         }
         table.cedula-table td.text-left { text-align: left; }
@@ -25,9 +25,11 @@
             background: transparent;
             border: none;
             text-align: right;
-            font-size: 11px;
+            font-size: 12px;
             outline: none;
         }
+        .tabla-igv { table-layout: fixed; }
+        .tabla-renta { table-layout: fixed; }
         table.cedula-table input[type="text"]:focus {
             background: #eff6ff;
             box-shadow: inset 0 0 0 2px #3b82f6;
@@ -37,14 +39,21 @@
             body { background: white !important; color: black !important; padding: 0 !important; }
             header, .print-hidden { display: none !important; }
             main { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; max-width: 100% !important; }
-            .periodo-titulo { font-size: 9px !important; margin-bottom: 1px !important; text-align: right; }
-            #empresas-container { display: flex !important; flex-direction: column !important; gap: 1.5px !important; }
-            .empresa-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 0px !important; padding: 2px 4px !important; border: 1px solid #000 !important; }
+            .periodo-titulo { font-size: 11px !important; margin-bottom: 1px !important; text-align: right; }
+            #empresas-container { display: flex !important; flex-direction: column !important; gap: 1px !important; }
+            #empresas-container .space-y-3,
+            #empresas-container .space-y-4 { display: flex !important; flex-direction: column !important; gap: 1px !important; }
+            #empresas-container .space-y-3 > *,
+            #empresas-container .space-y-4 > * { margin-top: 0 !important; }
+            .empresa-card { break-inside: avoid; page-break-inside: avoid; margin-bottom: 0px !important; padding: 1.5px 3px !important; border: 1px solid #000 !important; }
+            #empresas-container .empresa-card > * + * { margin-top: 1px !important; }
             .empresa-card .flex { padding: 0 !important; margin-bottom: 0px !important; }
-            .empresa-card input, .empresa-card select { font-size: 8.5px !important; padding: 0px !important; height: auto !important; }
-            table.cedula-table th, table.cedula-table td { padding: 0.5px 2px !important; font-size: 8.5px !important; line-height: 1.05 !important; }
-            .overflow-x-auto { overflow: visible !important; margin-bottom: 0px !important; }
-            .ruc-separator { background: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .empresa-card input, .empresa-card select, .empresa-card span { font-size: 10px !important; line-height: 1.05 !important; }
+            .empresa-card input, .empresa-card select { padding: 0px !important; height: auto !important; }
+            table.cedula-table th, table.cedula-table td { padding: 0.5px 1.5px !important; font-size: 10px !important; line-height: 1.05 !important; }
+            .overflow-x-auto { overflow: visible !important; margin-top: 0px !important; margin-bottom: 0px !important; }
+            .ruc-separator { background: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important; padding: 1px 3px !important; font-size: 9px !important; line-height: 1.1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .ruc-separator .text-sm { font-size: 10px !important; }
         }
     </style>
 </head>
@@ -179,16 +188,25 @@
                                 </div>
 
                                 <div class="overflow-x-auto">
-                                    <table class="w-full cedula-table bg-white">
+                                    <table class="w-full cedula-table bg-white tabla-igv">
+                                        <colgroup>
+                                            <col style="width: 25%">
+                                            <col style="width: 14%">
+                                            <col style="width: 12%">
+                                            <col style="width: 11%">
+                                            <col style="width: 13%">
+                                            <col style="width: 12%">
+                                            <col style="width: 13%">
+                                        </colgroup>
                                         <thead>
                                             <tr class="bg-slate-200 font-bold text-slate-800">
-                                                <th class="w-2/5 text-left">CONCEPTO</th>
-                                                <th class="w-24">B.I.</th>
-                                                <th class="w-24">I.G.V.</th>
-                                                <th class="w-28">DETALLE</th>
-                                                <th class="w-20">DETRACCIONES</th>
-                                                <th class="w-20">PERCEPCION</th>
-                                                <th class="w-20">RETENCION</th>
+                                                <th class="text-left">CONCEPTO</th>
+                                                <th>B.I.</th>
+                                                <th>I.G.V.</th>
+                                                <th>DETALLE</th>
+                                                <th>DETRACCIONES</th>
+                                                <th>PERCEPCION</th>
+                                                <th>RETENCION</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -265,7 +283,12 @@
                                 </div>
 
                                 <div class="overflow-x-auto">
-                                    <table class="w-full cedula-table bg-white">
+                                    <table class="w-full cedula-table bg-white tabla-renta">
+                                        <colgroup>
+                                            <col style="width: 50%">
+                                            <col style="width: 27%">
+                                            <col style="width: 23%">
+                                        </colgroup>
                                         <thead>
                                             <tr class="bg-slate-200 font-bold text-slate-800">
                                                 <th colspan="3" class="text-center">IMPUESTO A LA RENTA</th>
@@ -273,15 +296,15 @@
                                         </thead>
                                         <tbody>
                                             <tr>
-                                                <td class="w-1/2 text-left font-semibold text-slate-700">TOTAL RENTA A PAGAR (Ventas Totales × Tasa)</td>
-                                                <td class="w-1/4">
+                                                <td class="text-left font-semibold text-slate-700">TOTAL RENTA A PAGAR (Ventas Totales × Tasa)</td>
+                                                <td>
                                                     <div class="flex items-center justify-center gap-1">
                                                         <input type="text" x-model.number="empresa.renta_tasa" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" class="w-16 text-center font-bold bg-white border rounded">
                                                         <span>×</span>
                                                         <span class="font-mono font-bold px-1 bg-slate-50 border rounded text-right" x-text="baseVentasTotales(empresa).toFixed(2)"></span>
                                                     </div>
                                                 </td>
-                                                <td class="w-1/4 bg-slate-50 text-right font-mono font-bold" x-text="empresa.renta_bruta.toFixed(2)"></td>
+                                                <td class="bg-slate-50 text-right font-mono font-bold" x-text="empresa.renta_bruta.toFixed(2)"></td>
                                             </tr>
                                             <tr>
                                                 <td class="text-left font-semibold text-red-700">SALDO RENTA ANUAL</td>
