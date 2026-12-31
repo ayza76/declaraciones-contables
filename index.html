@@ -53,6 +53,7 @@
             table.cedula-table th, table.cedula-table td { padding: 0.5px 1.5px !important; font-size: 11px !important; line-height: 1.05 !important; }
             .overflow-x-auto { overflow: visible !important; margin-top: 0px !important; margin-bottom: 0px !important; }
             .ruc-separator { background: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important; padding: 1px 3px !important; font-size: 9px !important; line-height: 1.1 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .fila-total-igv-renta, .fila-total-igv-renta td { background: #e2e8f0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
             .ruc-separator .text-sm { font-size: 10px !important; }
         }
     </style>
@@ -315,6 +316,11 @@
                                                 <td class="text-left">TOTAL A PAGAR O A FAVOR DE RENTA</td>
                                                 <td class="bg-slate-100"></td>
                                                 <td class="text-right font-mono text-green-700" x-text="empresa.renta_a_pagar.toFixed(2)"></td>
+                                            </tr>
+                                            <tr class="fila-total-igv-renta bg-slate-200 font-bold">
+                                                <td class="text-left">TOTAL IGV + RENTA</td>
+                                                <td class="bg-slate-100"></td>
+                                                <td class="text-right font-mono text-slate-900" x-text="empresa.total_igv_renta.toFixed(2)"></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -623,6 +629,9 @@
                     let baseVentas = this.baseVentasTotales(e);
                     e.renta_bruta = baseVentas * tasaRenta;
                     e.renta_a_pagar = e.renta_bruta + (parseFloat(e.saldo_renta_anual) || 0);
+                    const igvAPagar = Math.max(parseFloat(e.total_cred_deb) || 0, 0);
+                    const rentaAPagar = Math.max(parseFloat(e.renta_a_pagar) || 0, 0);
+                    e.total_igv_renta = igvAPagar + rentaAPagar;
                 },
 
                 navegarGrilla(event) {
@@ -666,6 +675,7 @@
                         esNueva: true,
                         guardando: false,
                         mensajeEstado: '',
+                        total_igv_renta: 0,
                         razon_social: 'NUEVA EMPRESA S.A.C.',
                         ruc: '20000000000',
                         regimen: 'RER',
@@ -732,7 +742,8 @@
                             ret_saldoreal: emp.ret_saldoreal || 0,
                             credito_anterior: emp.credito_anterior || 0,
                             renta_tasa: emp.renta_tasa || 0,
-                            saldo_renta_anual: emp.saldo_renta_anual || 0
+                            saldo_renta_anual: emp.saldo_renta_anual || 0,
+                            total_igv_renta: emp.total_igv_renta || 0
                         };
 
                         if (emp.esNueva || !emp.id) {
