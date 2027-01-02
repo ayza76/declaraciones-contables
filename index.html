@@ -245,7 +245,7 @@
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">VENTAS NETAS 18%</td>
                                                 <td><input type="text" x-model.number="empresa.v_netas_18" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcV18(empresa).toFixed(2)"></td>
+                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcV18(empresa).toFixed(0)"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">ANTERIOR</td>
                                                 <td><input type="text" x-model.number="empresa.det_anterior" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td><input type="text" x-model.number="empresa.per_anterior" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
@@ -254,7 +254,7 @@
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">VENTAS NETAS <span class="text-amber-700 font-bold" x-text="((empresa.tasa_especial ?? impuestoMensualPeriodo) * 100).toFixed(1) + '%'"></span></td>
                                                 <td><input type="text" x-model.number="empresa.v_netas_esp" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcVEsp(empresa).toFixed(2)"></td>
+                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcVEsp(empresa).toFixed(0)"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">ACTUAL</td>
                                                 <td><input type="text" x-model.number="empresa.det_actual" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td><input type="text" x-model.number="empresa.per_actual" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
@@ -272,7 +272,7 @@
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">(-) COMPRAS GRAVADAS 18%</td>
                                                 <td><input type="text" x-model.number="empresa.c_gravadas_18" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcC18(empresa).toFixed(2)"></td>
+                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcC18(empresa).toFixed(0)"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">COMPENSACION</td>
                                                 <td><input type="text" x-model.number="empresa.det_compensacion" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td><input type="text" x-model.number="empresa.per_compensacion" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
@@ -281,7 +281,7 @@
                                             <tr>
                                                 <td class="font-semibold text-slate-700 text-left">(-) COMPRAS GRAVADAS <span class="text-amber-700 font-bold" x-text="((empresa.tasa_especial ?? impuestoMensualPeriodo) * 100).toFixed(1) + '%'"></span></td>
                                                 <td><input type="text" x-model.number="empresa.c_gravadas_esp" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
-                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcCEsp(empresa).toFixed(2)"></td>
+                                                <td class="bg-slate-50 text-right font-mono text-blue-700 font-bold" x-text="calcCEsp(empresa).toFixed(0)"></td>
                                                 <td class="font-semibold text-slate-700 bg-slate-50">SALDO REAL</td>
                                                 <td><input type="text" x-model.number="empresa.det_saldoreal" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
                                                 <td><input type="text" x-model.number="empresa.per_saldoreal" @input="calcular(empresa); empresa.mensajeEstado = ''" @keydown="navegarGrilla($event)" placeholder="0.00"></td>
@@ -295,7 +295,7 @@
                                             <tr>
                                                 <td class="font-bold text-slate-800 text-left">CREDITO O DEBITO FISCAL</td>
                                                 <td class="bg-slate-100"></td>
-                                                <td class="bg-slate-50 text-right font-bold font-mono" x-text="empresa.cred_deb_fiscal.toFixed(2)"></td>
+                                                <td class="bg-slate-50 text-right font-bold font-mono" x-text="empresa.cred_deb_fiscal.toFixed(0)"></td>
                                                 <td class="bg-slate-100" colspan="4"></td>
                                             </tr>
                                             <tr>
@@ -307,7 +307,7 @@
                                             <tr class="bg-slate-100 font-bold">
                                                 <td class="text-left">TOTAL CRED. O DEB. FISCAL</td>
                                                 <td class="bg-slate-100"></td>
-                                                <td class="text-right font-mono text-blue-900 bg-white border" x-text="empresa.total_cred_deb.toFixed(2)"></td>
+                                                <td class="text-right font-mono text-blue-900 bg-white border" x-text="empresa.total_cred_deb.toFixed(0)"></td>
                                                 <td class="bg-slate-100" colspan="4"></td>
                                             </tr>
                                         </tbody>
@@ -336,7 +336,7 @@
                                                         <span class="font-mono font-bold px-1 bg-slate-50 border rounded text-right" x-text="baseVentasTotales(empresa).toFixed(2)"></span>
                                                     </div>
                                                 </td>
-                                                <td class="bg-slate-50 text-right font-mono font-bold" x-text="empresa.renta_bruta.toFixed(2)"></td>
+                                                <td class="bg-slate-50 text-right font-mono font-bold" x-text="empresa.renta_bruta.toFixed(0)"></td>
                                             </tr>
                                             <tr>
                                                 <td class="text-left font-semibold text-red-700">SALDO RENTA ANUAL</td>
@@ -346,12 +346,12 @@
                                             <tr class="bg-slate-50 font-bold">
                                                 <td class="text-left">TOTAL A PAGAR O A FAVOR DE RENTA</td>
                                                 <td class="bg-slate-100"></td>
-                                                <td class="text-right font-mono text-green-700" x-text="empresa.renta_a_pagar.toFixed(2)"></td>
+                                                <td class="text-right font-mono text-green-700" x-text="empresa.renta_a_pagar.toFixed(0)"></td>
                                             </tr>
                                             <tr class="fila-total-igv-renta bg-slate-200 font-bold">
                                                 <td class="text-left">TOTAL IGV + RENTA</td>
                                                 <td class="bg-slate-100"></td>
-                                                <td class="text-right font-mono text-slate-900" x-text="empresa.total_igv_renta.toFixed(2)"></td>
+                                                <td class="text-right font-mono text-slate-900" x-text="empresa.total_igv_renta.toFixed(0)"></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -705,15 +705,20 @@
                     this.calcular(empresa);
                 },
 
-                calcV18(e) { return (parseFloat(e.v_netas_18) || 0) * 0.18; },
+                redondear0(valor) {
+                    const n = parseFloat(valor);
+                    if (!n || isNaN(n)) return 0;
+                    return Math.sign(n) * Math.round(Math.abs(n) + 1e-9);
+                },
+                calcV18(e) { return this.redondear0((parseFloat(e.v_netas_18) || 0) * 0.18); },
                 calcVEsp(e) {
                     const tasaEsp = parseFloat(e.tasa_especial ?? this.impuestoMensualPeriodo) || 0.105;
-                    return (parseFloat(e.v_netas_esp) || 0) * tasaEsp;
+                    return this.redondear0((parseFloat(e.v_netas_esp) || 0) * tasaEsp);
                 },
-                calcC18(e) { return (parseFloat(e.c_gravadas_18) || 0) * 0.18; },
+                calcC18(e) { return this.redondear0((parseFloat(e.c_gravadas_18) || 0) * 0.18); },
                 calcCEsp(e) {
                     const tasaEsp = parseFloat(e.tasa_especial ?? this.impuestoMensualPeriodo) || 0.105;
-                    return (parseFloat(e.c_gravadas_esp) || 0) * tasaEsp;
+                    return this.redondear0((parseFloat(e.c_gravadas_esp) || 0) * tasaEsp);
                 },
                 baseVentasTotales(e) {
                     return (parseFloat(e.v_netas_18) || 0) + (parseFloat(e.v_netas_esp) || 0) + (parseFloat(e.v_netas_nograv) || 0);
@@ -722,14 +727,14 @@
                     let igvVentas = this.calcV18(e) + this.calcVEsp(e);
                     let igvCompras = this.calcC18(e) + this.calcCEsp(e);
                     e.cred_deb_fiscal = igvVentas - igvCompras;
-                    e.total_cred_deb = e.cred_deb_fiscal + (parseFloat(e.credito_anterior) || 0);
+                    e.total_cred_deb = this.redondear0(e.cred_deb_fiscal + (parseFloat(e.credito_anterior) || 0));
                     let tasaRenta = parseFloat(e.renta_tasa) || 0;
                     let baseVentas = this.baseVentasTotales(e);
-                    e.renta_bruta = baseVentas * tasaRenta;
-                    e.renta_a_pagar = e.renta_bruta + (parseFloat(e.saldo_renta_anual) || 0);
-                    const igvAPagar = Math.max(parseFloat(e.total_cred_deb) || 0, 0);
-                    const rentaAPagar = Math.max(parseFloat(e.renta_a_pagar) || 0, 0);
-                    e.total_igv_renta = igvAPagar + rentaAPagar;
+                    e.renta_bruta = this.redondear0(baseVentas * tasaRenta);
+                    e.renta_a_pagar = this.redondear0(e.renta_bruta + (parseFloat(e.saldo_renta_anual) || 0));
+                    const igvAPagar = Math.max(e.total_cred_deb || 0, 0);
+                    const rentaAPagar = Math.max(e.renta_a_pagar || 0, 0);
+                    e.total_igv_renta = this.redondear0(igvAPagar + rentaAPagar);
                 },
 
                 navegarGrilla(event) {
